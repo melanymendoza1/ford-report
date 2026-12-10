@@ -3,6 +3,16 @@
 import { useState, useEffect, useMemo } from 'react'
 import { ReportData } from './types'
 import { N, getBrandColor, shortName } from './utils'
+import Industria from './components/Industria'
+import Combustibles from './components/Combustibles'
+import SuvSegmentos from './components/SuvSegmentos'
+import PuSegmentos from './components/PuSegmentos'
+import FordPortfolio from './components/FordPortfolio'
+import ResumenEjecutivo from './components/ResumenEjecutivo'
+import IndustriaNueva from './components/IndustriaNueva'
+import Gas2540 from './components/Gas2540'
+import Hev2540 from './components/Hev2540'
+import TabModelos from './components/TabModelos'
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 
 /* ═══ TOKENS ═══ */
@@ -55,11 +65,26 @@ const gr = (c: number, gap = 16) => ({ display: 'grid' as const, gridTemplateCol
 const PROVS = ['PICHINCHA', 'GUAYAS', 'MANABÍ', 'EL ORO']
 const pn = (p: string) => ({ 'PICHINCHA': 'Pichincha', 'GUAYAS': 'Guayas', 'MANABÍ': 'Manabí', 'EL ORO': 'El Oro', 'ZONA ORGU': 'Zona Orgu', 'NACIONAL': 'Nacional', 'TODAS': 'Todas' }[p] || p)
 
+// Pestañas armadas desde la lista de modelos del admin (id = clave en decisiones.json)
+const NOTA_REF = 'Lo que marques como referencia en la lista de modelos sale en gris, al final del Ranking.'
+const CFG_MODELOS: Record<string, any> = {
+  h40: { id: 'h40', datos: '/datos_suv.json', nombre: 'HEV 40-50K', tag: 'SUV Híbrido 40-50K', titulo: 'Análisis de marcas · Rango $40K-$50K Híbrido', nota: NOTA_REF, ventana: 10000, v0: 20000, v1: 100000 },
+  s55: { id: 's5070', datos: '/datos_suv.json', nombre: 'SUV 50-70K · Everest', tag: 'SUV 50-70K · Everest', titulo: 'Análisis de marcas · SUV $50K-$70K', nota: NOTA_REF, ventana: 10000, v0: 30000, v1: 120000 },
+  s100b: { id: 's100br', datos: '/datos_suv.json', nombre: 'SUV 100-140K · Bronco', tag: 'SUV 100-140K · Bronco', titulo: 'Análisis de marcas · Bronco · SUV $100K-$140K', nota: NOTA_REF, ventana: 20000, v0: 60000, v1: 260000 },
+  s100e: { id: 's100ex', datos: '/datos_suv.json', nombre: 'SUV 100-140K · Expedition', tag: 'SUV 100-140K · Expedition', titulo: 'Análisis de marcas · Expedition · SUV $100K-$140K', nota: NOTA_REF, ventana: 20000, v0: 60000, v1: 260000 },
+  s80: { id: 's70100', datos: '/datos_suv.json', nombre: 'SUV 70-100K · Explorer', tag: 'SUV 70-100K · Explorer', titulo: 'Análisis de marcas · SUV $70K-$100K', nota: NOTA_REF, ventana: 10000, v0: 40000, v1: 200000 },
+  pcat: { general: true, id: 'pseg', datos: '/datos_pickups.json', nombre: 'Pick Ups por segmento', tag: 'Pick Ups · Segmentos', titulo: 'Análisis de marcas · Pick Ups por segmento', nota: NOTA_REF, ventana: 10000, v0: 15000, v1: 100000 },
+  pdtm: { id: 'pdtm', datos: '/datos_pickups.json', nombre: 'Pick Ups Diesel TM', tag: 'Pick Ups Diesel · Manual', titulo: 'Análisis de marcas · Pick Ups Diesel TM', nota: NOTA_REF, ventana: 10000, v0: 15000, v1: 100000 },
+  pd: { id: 'pdta', datos: '/datos_pickups.json', nombre: 'Pick Ups Diesel TA', tag: 'Pick Ups Diesel · Automático', titulo: 'Análisis de marcas · Pick Ups Diesel TA', nota: NOTA_REF, ventana: 10000, v0: 15000, v1: 100000 },
+  pf: { id: 'pfull', datos: '/datos_pickups.json', nombre: 'Pick Ups Full Size', tag: 'Pick Ups Full Size', titulo: 'Análisis de marcas · Pick Ups Full Size', nota: NOTA_REF, ventana: 10000, v0: 20000, v1: 150000 },
+}
 const TABS = [
-  { id: 'ind', l: 'Industria' }, { id: 'comb', l: 'Combustibles' }, { id: 'seg', l: 'SUV Segmentos' },
-  { id: 'g25', l: 'Gas 25-40K' }, { id: 'h25', l: 'HEV 25-40K' }, { id: 'h40', l: 'HEV 40-50K' },
-  { id: 's55', l: 'SUV 55-80K' }, { id: 's80', l: 'SUV +80K' },
-  { id: 'pcat', l: 'PU Segmentos' }, { id: 'pd', l: 'PU Diesel' }, { id: 'pf', l: 'PU Full Size' },
+  { id: 'res', l: 'Resumen Ejecutivo' },
+  { id: 'ind', l: 'Industria' },
+  { id: 'indn', l: 'Industria (nueva)' }, { id: 'comb', l: 'Combustibles' }, { id: 'seg', l: 'SUV Segmentos' },
+  { id: 'g25', l: 'Gas 25-40K' }, { id: 'h25', l: 'HEV 30-40K' }, { id: 'h40', l: 'HEV 40-50K' },
+  { id: 's55', l: 'SUV 50-70K' }, { id: 's80', l: 'SUV 70-100K' }, { id: 's100', l: 'SUV 100-140K' },
+  { id: 'pcat', l: 'PU Segmentos' }, { id: 'pdtm', l: 'PU Diesel TM' }, { id: 'pd', l: 'PU Diesel TA' }, { id: 'pf', l: 'PU Full Size' },
   { id: 'ford', l: 'Ford Portfolio' },
 ]
 
@@ -147,6 +172,15 @@ function RankBar({ rank, name, val, max, ford, v25, models }: { rank: number, na
   </div>
 }
 
+// SUV 100-140K: un filtro por modelo arriba (Bronco / Expedition) y todo lo de abajo cambia con él
+function Sub100({ data }: { data: any }) {
+  const [sub, setSub] = useState('b')
+  return <>
+    <SubTab tabs={[{ id: 'b', label: 'Bronco' }, { id: 'e', label: 'Expedition' }]} active={sub} onChange={setSub} />
+    <TabModelos key={sub} cfg={sub === 'b' ? CFG_MODELOS.s100b : CFG_MODELOS.s100e} d={data} respaldo={<T8 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />
+  </>
+}
+
 function SubTab({ tabs, active, onChange }: { tabs: { id: string, label: string }[], active: string, onChange: (id: string) => void }) {
   return <div style={{ display: 'flex', gap: 6, marginBottom: 20, flexWrap: 'wrap' }}>
     {tabs.map(t => <button key={t.id} onClick={() => onChange(t.id)} style={{ fontSize: 12, fontWeight: 600, padding: '10px 20px', borderRadius: 99, border: 'none', cursor: 'pointer', background: active === t.id ? C.navy : C.bg, color: active === t.id ? '#fff' : C.sub }}>{t.label}</button>)}
@@ -154,13 +188,14 @@ function SubTab({ tabs, active, onChange }: { tabs: { id: string, label: string 
 }
 
 /* BBC — Bubble Brand Chart */
-function BBC({ brands, scopeLabel, hotMin }: { brands: { brand: string, models: { name: string, price: number, vol: number, noPrice?: boolean }[], totalVol: number, ms: number, color: string }[], scopeLabel: string, hotMin?: number }) {
+function BBC({ brands, scopeLabel, hotMin, hotSpan = 5000 }: { brands: { brand: string, models: { name: string, price: number, vol: number, noPrice?: boolean }[], totalVol: number, ms: number, color: string }[], scopeLabel: string, hotMin?: number, hotSpan?: number }) {
   if (!brands.length) return null
 
   // Deduplicate colors within this BBC — assign fallback palette to collisions
   const FALLBACK_PALETTE = ['#607D8B','#795548','#009688','#FF5722','#9C27B0','#FF9800','#3F51B5','#00BCD4','#8BC34A','#E91E63']
   const usedColors = new Set<string>()
-  const deduped = brands.map(b => {
+  const deduped = brands.map((b: any) => {
+    if (b.soloRef) return b
     const c = b.color.toLowerCase()
     if (!usedColors.has(c)) { usedColors.add(c); return b }
     // Find unused fallback
@@ -176,13 +211,13 @@ function BBC({ brands, scopeLabel, hotMin }: { brands: { brand: string, models: 
   const maxP = Math.ceil((Math.max(...validPrices) + 2000) / 5000) * 5000
   const rangeP = maxP - minP || 10000
 
-  const W = 950, H = 480, PAD = { t: 30, b: 85, l: 80, r: 20 }
+  const W = 1200, H = 540, PAD = { t: 30, b: 85, l: 80, r: 20 }
   const plotW = W - PAD.l - PAD.r
   const plotH = H - PAD.t - PAD.b
   const colW = plotW / deduped.length
 
   const yScale = (p: number) => PAD.t + plotH - ((p - minP) / rangeP * plotH)
-  const rScale = (v: number) => Math.max(8, Math.min(38, Math.sqrt(v / maxVol) * 38))
+  const rScale = (v: number) => Math.max(9, Math.min(42, Math.sqrt(v / maxVol) * 42))
 
   const yTicks: number[] = []
   for (let p = minP; p <= maxP; p += 5000) yTicks.push(p)
@@ -198,21 +233,70 @@ function BBC({ brands, scopeLabel, hotMin }: { brands: { brand: string, models: 
 
   const fmtPrice = (p: number) => `$${p.toLocaleString('es-EC')}`
 
+  // Posiciones: las burbujas grandes se colocan primero y las demás se corren de lado (o la etiqueta pasa debajo) para que nada se monte
+  const wrapName = (n: string) => {
+    if (n.length <= 17) return [n]
+    let best = -1
+    for (let i = 0; i < n.length; i++) if (n[i] === ' ' && (best < 0 || Math.abs(i - n.length / 2) < Math.abs(best - n.length / 2))) best = i
+    return best < 0 ? [n] : [n.slice(0, best), n.slice(best + 1)]
+  }
+  const lay = new Map<string, any>()
+  const familia = (n: string) => n.split(' ')[0]
+  const mezclar = (hex: string, con: number, t: number) => {
+    const h = hex.replace('#', '')
+    const v = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16))
+    return '#' + v.map(x => Math.round(x + (con - x) * t).toString(16).padStart(2, '0')).join('')
+  }
+  const tonoDe = (color: string, i: number) => [color, mezclar(color, 255, 0.4), mezclar(color, 0, 0.3), mezclar(color, 255, 0.65), mezclar(color, 0, 0.5)][i % 5]
+  {
+    const placed: any[] = []
+    const items: any[] = []
+    deduped.forEach((b, bi) => b.models.filter(m => m.price > 0 && m.vol > 0).forEach((m, mi) => items.push({ bi, m, mi })))
+    items.sort((x, y) => y.m.vol - x.m.vol)
+    const rectsHit = (a: any, b: any) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
+    const circHit = (c: any, r: any) => { const nx = Math.max(r.x, Math.min(c.x, r.x + r.w)), ny = Math.max(r.y, Math.min(c.y, r.y + r.h)); return (c.x - nx) ** 2 + (c.y - ny) ** 2 < c.r ** 2 }
+    items.forEach(({ bi, m, mi }) => {
+      const r = rScale(m.vol), y = yScale(m.price), cx = PAD.l + bi * colW + colW / 2
+      const lines = wrapName(m.name)
+      const lw = Math.max(...lines.map(l => l.length)) * 6.2 + 4
+      const lh = lines.length * 11 + (m.noPrice ? 0 : 11)
+      const maxK = Math.max(0, Math.floor((colW * 0.95 - r) / 12))
+      const ks = [0]; for (let k = 1; k <= maxK; k++) ks.push(-k, k)
+      let mejor: any = null
+      for (const k of ks) for (const lado of ['up', 'down', 'right', 'left']) {
+        const x = cx + k * 12
+        const c = { x, y, r }
+        const rect = lado === 'right' ? { x: x + r + 3, y: y - lh / 2, w: lw, h: lh } : lado === 'left' ? { x: x - r - 3 - lw, y: y - lh / 2, w: lw, h: lh } : { x: x - lw / 2, y: lado === 'up' ? y - r - lh - 3 : y + r + 3, w: lw, h: lh }
+        let n = 0
+        placed.forEach(p => {
+          if ((c.x - p.c.x) ** 2 + (c.y - p.c.y) ** 2 < (c.r + p.c.r + 1) ** 2) n += 3
+          if (rectsHit(rect, p.rect)) n += 2
+          if (circHit(c, p.rect)) n += 1
+          if (circHit(p.c, rect)) n += 1
+        })
+        if (!mejor || n < mejor.n) mejor = { n, c, rect, lado, lines, anchor: lado === 'right' ? 'start' : lado === 'left' ? 'end' : 'middle', tx: lado === 'right' ? rect.x : lado === 'left' ? rect.x + rect.w : x }
+        if (n === 0) break
+      }
+      placed.push(mejor)
+      lay.set(`${bi}|${m.name}|${mi}`, mejor)
+    })
+  }
+
   return <Card s={{ marginBottom: 20, overflow: 'hidden' }}>
     <Lbl>Competencia por precio y volumen · {scopeLabel}</Lbl>
     <div style={{ fontSize: 10, color: C.mut, marginBottom: 8 }}>Tamaño = volumen YTD · Posición vertical = precio</div>
     <div style={{ overflowX: 'auto' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', minWidth: 750, height: 'auto' }}>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', minWidth: 0, height: 'auto' }}>
         {/* Grid lines — ONE strong range */}
         {yTicks.map(p => {
-          const isHot = p === hotRange || p === hotRange + 5000
+          const isHot = p === hotRange || p === hotRange + hotSpan
           return <g key={p}>
             <line x1={PAD.l} x2={W - PAD.r} y1={yScale(p)} y2={yScale(p)} stroke={isHot ? '#64748B' : '#E2E8F0'} strokeDasharray={isHot ? '8,4' : '4,4'} strokeWidth={isHot ? 2 : 0.8} />
             <text x={PAD.l - 8} y={yScale(p) + 4} textAnchor="end" fontSize={9} fill={isHot ? C.txt : C.mut} fontWeight={isHot ? 700 : 400}>{fmtPrice(p)}</text>
           </g>
         })}
         {/* Hot range shading */}
-        {hotRange >= 0 && <rect x={PAD.l} y={yScale(hotRange + 5000)} width={W - PAD.l - PAD.r} height={yScale(hotRange) - yScale(hotRange + 5000)} fill="#F1F5F9" opacity={0.5} />}
+        {hotRange >= 0 && <rect x={PAD.l} y={yScale(hotRange + hotSpan)} width={W - PAD.l - PAD.r} height={yScale(hotRange) - yScale(hotRange + hotSpan)} fill="#F1F5F9" opacity={0.5} />}
         {/* Column separators */}
         {deduped.map((_, bi) => bi > 0 && <line key={bi} x1={PAD.l + bi * colW} x2={PAD.l + bi * colW} y1={PAD.t} y2={H - PAD.b + 5} stroke="#F1F5F9" strokeWidth={1} />)}
         {/* Brand columns */}
@@ -221,19 +305,20 @@ function BBC({ brands, scopeLabel, hotMin }: { brands: { brand: string, models: 
           const visibleModels = b.models.filter(m => m.price > 0 && m.vol > 0)
           return <g key={b.brand}>
             <rect x={PAD.l + bi * colW + 2} y={H - PAD.b + 10} width={colW - 4} height={65} rx={6} fill={b.color} />
-            <text x={cx} y={H - PAD.b + 28} textAnchor="middle" fontSize={11} fontWeight={700} fill="#fff">{b.brand}</text>
-            <text x={cx} y={H - PAD.b + 44} textAnchor="middle" fontSize={9} fill="rgba(255,255,255,0.85)">VOL: {N(b.totalVol)}</text>
-            <text x={cx} y={H - PAD.b + 58} textAnchor="middle" fontSize={9} fill="rgba(255,255,255,0.85)">MS: {b.ms.toFixed(0)}%</text>
+            <text x={cx} y={H - PAD.b + 28} textAnchor="middle" fontSize={13} fontWeight={700} fill="#fff">{b.brand}</text>
+            <text x={cx} y={H - PAD.b + 44} textAnchor="middle" fontSize={10.5} fill="rgba(255,255,255,0.85)">VOL: {N(b.totalVol)}</text>
+            <text x={cx} y={H - PAD.b + 58} textAnchor="middle" fontSize={10.5} fill="rgba(255,255,255,0.85)">{(b as any).soloRef ? 'Referencia' : `MS: ${b.ms.toFixed(0)}%`}</text>
             {visibleModels.map((m, mi) => {
-              const r = rScale(m.vol)
-              const y = yScale(m.price)
-              const total = visibleModels.length
-              const xOff = total > 1 ? (mi - (total - 1) / 2) * Math.min(r * 1.4, colW * 0.35) : 0
+              const L = lay.get(`${deduped.indexOf(b)}|${m.name}|${mi}`)
+              if (!L) return null
+              const { c, rect, lines, anchor, tx } = L
+              const fams = [...new Set(b.models.filter(q => q.price > 0 && q.vol > 0).map(q => familia(q.name)))]
+              const tono = (m as any).gris ? '#B6C0CE' : fams.length > 1 ? tonoDe(b.color, fams.indexOf(familia(m.name))) : b.color
               return <g key={m.name + mi}>
-                <circle cx={cx + xOff} cy={y} r={r} fill={b.color} opacity={m.noPrice ? 0.4 : 0.85} stroke="#fff" strokeWidth={2} strokeDasharray={m.noPrice ? '4,3' : ''} />
-                <text x={cx + xOff} y={y - r - 14} textAnchor="middle" fontSize={8} fontWeight={600} fill={C.txt}>{m.name}</text>
-                {!m.noPrice && <text x={cx + xOff} y={y - r - 4} textAnchor="middle" fontSize={7} fontWeight={500} fill={C.ac}>{fmtPrice(m.price)}</text>}
-                <text x={cx + xOff} y={y + 4} textAnchor="middle" fontSize={9} fontWeight={700} fill="#fff">{m.vol}</text>
+                <circle cx={c.x} cy={c.y} r={c.r} fill={tono} opacity={m.noPrice ? 0.4 : 0.9} stroke="#fff" strokeWidth={2} strokeDasharray={m.noPrice ? '4,3' : ''} />
+                {lines.map((t: string, li: number) => <text key={li} x={tx} y={rect.y + 8 + li * 11} textAnchor={anchor} fontSize={10.5} fontWeight={600} fill={C.txt}>{t}</text>)}
+                {!m.noPrice && <text x={tx} y={rect.y + 8 + lines.length * 11} textAnchor={anchor} fontSize={9.5} fontWeight={600} fill="#6B7280">{fmtPrice(m.price)}</text>}
+                <text x={c.x} y={c.y + 4} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#fff">{m.vol}</text>
               </g>
             })}
           </g>
@@ -372,6 +457,9 @@ function BrandRanking({ data, dataKey, wlKey, fordModel }: { data: any, dataKey:
 export default function Page() {
   const [data, setData] = useState<ReportData | null>(null)
   const [tab, setTab] = useState('ind')
+  // Datos mes a mes de Industria; si el archivo no está, se muestra la hoja anterior
+  const [mensual, setMensual] = useState<any>(null)
+  useEffect(() => { fetch(`/industria_mensual.json?v=${Date.now()}`).then(r => r.ok ? r.json() : null).then(setMensual).catch(() => {}) }, [])
   useEffect(() => { fetch(`/report_data.json?v=${Date.now()}`).then(r => r.json()).then(setData) }, [])
   if (!data) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: C.bg }}><div style={{ fontSize: 16, color: C.navy, fontWeight: 600 }}>Cargando reporte…</div></div>
 
@@ -403,25 +491,30 @@ export default function Page() {
     </nav>
 
     {/* HERO — ONLY ON INDUSTRIA */}
-    {tab === 'ind' && <div style={{ background: `linear-gradient(135deg,${C.night},#0F2B5E)`, padding: '28px 32px 32px' }}>
+    {tab === 'ind' && !mensual && <div style={{ background: `linear-gradient(135deg,${C.night},#0F2B5E)`, padding: '28px 32px 32px' }}>
       <div style={{ maxWidth: 1360, margin: '0 auto' }}>
         {(() => {
           const months = (data as any).months_ytd || 5
           const monthNames = ['','Ene','Ene-Feb','Ene-Mar','Ene-Abr','Ene-May','Ene-Jun','Ene-Jul','Ene-Ago','Ene-Sep','Ene-Oct','Ene-Nov','Ene-Dic']
           const ytdLabel = monthNames[months] || `${months}m`
-          const growthRatio = (dFord !== '0' && dInd !== '0') ? (parseFloat(dFord) / parseFloat(dInd)).toFixed(2) : '—'
+          // Título según cuánto crece Ford frente al mercado (±5% = al mismo ritmo)
+          const gF = parseFloat(dFord), gI = parseFloat(dInd)
+          const ratio = gF > 0 && gI > 0 ? gF / gI : 0
+          const titulo = ratio >= 0.95 && ratio <= 1.05 ? 'Ford crece al ritmo del mercado'
+            : ratio > 1.05 ? `Ford crece ${ratio.toFixed(2)}x más rápido que el mercado`
+            : gF > gI ? 'Ford supera al mercado' : 'Ford queda por debajo del mercado'
           const fcts = fc(fT.ytd2026 || 0, months)
           const indFcts = fc(mT.ytd2026 || 0, months)
           return <>
             <div style={{ fontSize: 11, color: C.sky, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 6 }}>{data.report_month} · YTD Comparable {ytdLabel}</div>
-            <h1 style={{ fontSize: 24, fontWeight: 700, color: '#fff', margin: '0 0 4px' }}>Ford crece {growthRatio}x más rápido que el mercado</h1>
+            <h1 style={{ fontSize: 24, fontWeight: 700, color: '#fff', margin: '0 0 4px' }}>{titulo}</h1>
             <p style={{ fontSize: 13, color: '#7BA8D4', margin: '0 0 20px' }}>Industria +{dInd}% vs Ford +{dFord}% YTD comparable ({ytdLabel.toLowerCase()} 2026 vs 2025)</p>
             <div style={gr(4, 16)}>
               {[
                 { l: 'Industria YTD', v: N(mT.ytd2026), s: `↑ +${dInd}% vs ${N(mT.ytd2025)} un. (2025 YTD)`, c: C.sky },
                 { l: 'Ford Nacional YTD', v: N(fT.ytd2026), s: `↑ +${dFord}% vs ${N(fT.ytd2025)} un. (2025 YTD)`, c: '#10B981' },
                 { l: 'Market Share Ford', v: `${msF}%`, s: `vs ${ms25}% (2025 YTD)`, c: C.gld },
-                { l: 'Forecast 2026', v: N(fcts), s: `Proyección lineal · ${months}m × ${Math.round(12/months)}`, c: '#94A3B8' },
+                { l: 'Forecast 2026', v: N(fcts), s: `Proyección lineal · ${months} meses × ${(12 / months).toLocaleString('es-EC', { maximumFractionDigits: 2 })}`, c: '#94A3B8' },
               ].map((k, i) => <div key={i} style={{ background: 'rgba(255,255,255,.07)', borderRadius: 14, padding: '16px 20px', borderLeft: `4px solid ${k.c}` }}>
                 <div style={{ fontSize: 10, color: '#7BA8D4', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>{k.l}</div>
                 <div style={{ fontSize: 32, fontWeight: 700, color: '#fff', lineHeight: 1 }}>{k.v}</div>
@@ -435,22 +528,26 @@ export default function Page() {
 
     {/* CONTENT */}
     <main style={{ maxWidth: 1360, margin: '0 auto', padding: '28px 32px 80px' }}>
-      {tab === 'ind' && <T1 d={data} />}
-      {tab === 'comb' && <T2 d={data} />}
-      {tab === 'seg' && <T3 d={data} />}
-      {tab === 'g25' && <T4 d={data} />}
-      {tab === 'h25' && <T5 d={data} />}
-      {tab === 'h40' && <T6 d={data} />}
-      {tab === 's55' && <T7 d={data} />}
-      {tab === 's80' && <T8 d={data} />}
-      {tab === 'pcat' && <T9 d={data} />}
-      {tab === 'pd' && <T10 d={data} />}
-      {tab === 'pf' && <T11 d={data} />}
-      {tab === 'ford' && <T12 d={data} />}
+      {tab === 'ind' && (mensual ? <Industria datos={mensual} comentarios={(data as any).insights?.['T1_industria']} /> : <T1 d={data} />)}
+      {tab === 'comb' && (mensual ? <Combustibles datos={mensual} /> : <T2 d={data} />)}
+      {tab === 'seg' && <SuvSegmentos respaldo={<T3 d={data} />} />}
+      {tab === 'g25' && <Gas2540 d={data} respaldo={<T4 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 'h25' && <Hev2540 d={data} respaldo={<T5 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 'h40' && <TabModelos cfg={CFG_MODELOS.h40} d={data} respaldo={<T6 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 's55' && <TabModelos cfg={CFG_MODELOS.s55} d={data} respaldo={<T7 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 's100' && <Sub100 data={data} />}
+      {tab === 's80' && <TabModelos cfg={CFG_MODELOS.s80} d={data} respaldo={<T8 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 'pcat' && <PuSegmentos respaldo={<T9 d={data} />} />}
+      {tab === 'pdtm' && <TabModelos cfg={CFG_MODELOS.pdtm} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 'pd' && <TabModelos cfg={CFG_MODELOS.pd} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 'pf' && <TabModelos cfg={CFG_MODELOS.pf} d={data} respaldo={<T11 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 'res' && <ResumenEjecutivo />}
+      {tab === 'indn' && <IndustriaNueva />}
+      {tab === 'ford' && <FordPortfolio respaldo={<T12 d={data} />} />}
     </main>
 
     <footer style={{ borderTop: `1px solid ${C.brd}`, padding: '20px 32px', textAlign: 'center', background: C.w }}>
-      <p style={{ fontSize: 11, color: C.mut, margin: 0 }}>Datos a {data.report_month} · Fuente: AEADE Matriculación · YTD comparable ene-feb-mar · Orgu Ford Ecuador</p>
+      <p style={{ fontSize: 11, color: C.mut, margin: 0 }}>Datos a {data.report_month} · Fuente: AEADE Matriculación · YTD 2026 vs 2025 · Orgu Ford Ecuador</p>
     </footer>
   </div>
 }
@@ -701,8 +798,8 @@ function T2({ d }: { d: any }) {
 
   const catLabel = cat === 'suv' ? 'SUVs' : 'Pickups'
   const insItems = cat === 'suv'
-    ? (d.insights?.['T2_combustible_suv'] || ['El shift a híbrido se acelera — HEV creció de 25% a 31.7% del mix SUV en un año', 'Eléctrico BEV se triplica: de 3.6% a 8.5% — tendencia a monitorear de cerca'])
-    : (d.insights?.['T2_combustible_pu'] || ['Diesel mantiene su dominio al 78.3% del volumen pickup — base sólida', 'Híbrido pickup sube de 2.8% a 5.3% — tendencia emergente que consolida'])
+    ? ['El shift de gasolina a híbrido se acelera. HEV pasó de 17% a 23% del mix en un año', 'Ford capturó esta tendencia con Territory']
+    : ['Diesel sigue siendo el 77% del volumen pickup', 'Hibrido pickup crece — tendencia emergente a monitorear']
 
   return <>
     <Hd tag="Combustibles" title="Análisis por tipo de combustible" />
@@ -811,15 +908,8 @@ function T3({ d }: { d: any }) {
     return r
   }, [fordSegProv])
 
-  // T3 Ford by scope+seg — hardcoded Mayo 2026
-  const T3_FORD_HC: Record<string,Record<string,{f26:number,f25:number}>> = {
-    'C SUV': { 'ZONA ORGU':{f26:356,f25:0},'PICHINCHA':{f26:207,f25:0},'GUAYAS':{f26:107,f25:0},'MANABÍ':{f26:35,f25:0},'EL ORO':{f26:7,f25:0} },
-    'D SUV': { 'ZONA ORGU':{f26:90,f25:0}, 'PICHINCHA':{f26:55,f25:0}, 'GUAYAS':{f26:26,f25:0}, 'MANABÍ':{f26:6,f25:0}, 'EL ORO':{f26:3,f25:0} },
-    'E SUV': { 'ZONA ORGU':{f26:49,f25:0}, 'PICHINCHA':{f26:27,f25:0}, 'GUAYAS':{f26:21,f25:0}, 'MANABÍ':{f26:1,f25:0}, 'EL ORO':{f26:0,f25:0} },
-  }
   const getFordSeg = (seg: string, sc: string) => {
     if (sc === 'NACIONAL') { const f = fordSegNac.find((r: any) => (r.seg||r.label) === seg); return { f26: f?.y2026 || f?.['2026'] || 0, f25: f?.y2025 || f?.['2025'] || 0 } }
-    const hc = T3_FORD_HC[seg]?.[sc]; if (hc) return hc
     const tgt = sc === 'ZONA ORGU' ? PROVS : [sc]
     let f26 = 0, f25 = 0; tgt.forEach(p => { const v = fordPP[seg]?.[p]; if (v) { f26 += (v.y2026||v['2026']||0); f25 += (v.y2025||v['2025']||0) } })
     return { f26, f25 }
@@ -963,17 +1053,20 @@ function T4({ d }: { d: any }) {
     return terms.filter(t => t.length > 0).map(t => t.replace(/-/g, ' ').toUpperCase())
   }
 
-  // Province chart — hardcoded Mayo 2026
-  const T4_PROV_HC = [
-    { prov:'PICHINCHA', v25:1139, v26:1150, ford:23 },
-    { prov:'GUAYAS',    v25:800,  v26:768,  ford:15 },
-    { prov:'MANABÍ',    v25:95,   v26:92,   ford:1  },
-    { prov:'EL ORO',    v25:13,   v26:24,   ford:0  },
-  ]
-  const provChartData = T4_PROV_HC.map(hc => {
-    const pct = hc.v25 ? ((hc.v26 - hc.v25) / hc.v25 * 100).toFixed(1) : '0'
-    const ms = hc.v26 ? (hc.ford / hc.v26 * 100).toFixed(1) : '0'
-    return { prov: pn(hc.prov), '2025 YTD': hc.v25, '2026 YTD': hc.v26, 'Ford 2026': hc.ford, delta: `${parseFloat(pct) >= 0 ? '+' : ''}${pct}%`, ms }
+  // Province chart — always Zona Orgu
+  const fordProvData = PROVS.map(p => {
+    const fp = provMarcas[p] || []
+    const fr26 = fp.find((x: any) => x.year === '2026') || {} as any
+    const fr25 = fp.find((x: any) => x.year === '2025') || {} as any
+    return { prov: p, f26: fr26['FORD'] || 0, f25: fr25['FORD'] || 0 }
+  })
+  const provChartData = PROVS.map(p => {
+    const r = (provTotals || []).find((x: any) => (x.label || x.prov) === p)
+    const v26 = r?.ytd2026 || 0, v25 = r?.ytd2025 || 0
+    const pct = v25 ? ((v26 - v25) / v25 * 100).toFixed(1) : '0'
+    const fd = fordProvData.find(f => f.prov === p)
+    const ms = v26 && fd ? (fd.f26 / v26 * 100).toFixed(1) : '0'
+    return { prov: pn(p), '2025 YTD': v25, '2026 YTD': v26, 'Ford 2026': fd?.f26 || 0, delta: `${parseFloat(pct) >= 0 ? '+' : ''}${pct}%`, ms }
   })
   const PDL = (props: any) => { const { x, y, width, index } = props; if (!provChartData[index]) return null; const dd = provChartData[index].delta; return <text x={x + width / 2} y={y - 6} textAnchor="middle" fontSize={9} fontWeight={600} fill={dd.startsWith('-') ? C.dn : C.up}>{dd}</text> }
 
@@ -1056,7 +1149,7 @@ function T4({ d }: { d: any }) {
       // Ford first — Escape Titanium 1.5 only (not ST-Line)
       const fc4bbc = d.ford_cards?.['T4_gas_25_40'] || {}
       const fordModels = [{ name: fc4bbc.model || 'Escape 1.5', price: fc4bbc.price || 35990, vol: fc4bbc.v26 != null ? fc4bbc.v26 : (fordEntry?.v26 || 0) }]
-      const _pcB2=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src2=['FORD',..._pcB2.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>{if(b.brand==='FORD')return true;if((b.v26||0)>0)return true;return prices.filter((p:any)=>(p.marca||'').toUpperCase()===b.brand).some((p:any)=>(p.vol_override?.[scope]||0)>0)})
+      const _pcB2=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src2=['FORD',..._pcB2.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>b.v26>0||b.brand==='FORD')
       const bbcBrands = _src2.map(b => {
         // Ford uses general precios path
         const bPrices = prices.filter((p: any) => p.marca?.toUpperCase() === b.brand)
@@ -1178,15 +1271,15 @@ function T5({ d }: { d: any }) {
   const fordPos = filteredBrands.findIndex(b => b.brand === 'FORD') + 1
   const getModelNames = (brand: string) => (filters[brand] || []).filter((t: string) => t.length > 0).map((t: string) => t.replace(/-/g, ' ').toUpperCase())
 
-  // Province chart — Ford hardcoded Mayo 2026 T5
-  const T5_FORD_PROV: Record<string,number> = { 'PICHINCHA':160, 'GUAYAS':78, 'MANABÍ':28, 'EL ORO':7 }
+  // Province chart
   const provChartData = PROVS.map(p => {
     const r = (provTotals || []).find((x: any) => (x.label || x.prov) === p)
     const v26 = r?.ytd2026 || 0, v25 = r?.ytd2025 || 0
-    const ford = T5_FORD_PROV[p] ?? 0
     const pct = v25 ? ((v26 - v25) / v25 * 100).toFixed(1) : '0'
-    const ms = v26 ? (ford / v26 * 100).toFixed(1) : '0'
-    return { prov: pn(p), '2025 YTD': v25, '2026 YTD': v26, 'Ford 2026': ford, delta: `${parseFloat(pct) >= 0 ? '+' : ''}${pct}%`, ms }
+    const fp = provMarcas[p] || []
+    const fr26 = fp.find((x: any) => x.year === '2026') || {} as any
+    const ms = v26 ? ((fr26['FORD'] || 0) / v26 * 100).toFixed(1) : '0'
+    return { prov: pn(p), '2025 YTD': v25, '2026 YTD': v26, 'Ford 2026': fr26['FORD'] || 0, delta: `${parseFloat(pct) >= 0 ? '+' : ''}${pct}%`, ms }
   })
   const PDL = (props: any) => { const { x, y, width, index } = props; if (!provChartData[index]) return null; const dd = provChartData[index].delta; return <text x={x + width / 2} y={y - 6} textAnchor="middle" fontSize={9} fontWeight={600} fill={dd.startsWith('-') ? C.dn : C.up}>{dd}</text> }
 
@@ -1224,8 +1317,7 @@ function T5({ d }: { d: any }) {
       <Card s={{ background: `linear-gradient(135deg,${C.glB},#FEF3C7)`, border: `1px solid #FDE68A`, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '24px 28px' }}>
         <div style={{ fontSize: 11, color: C.gld, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 }}>Territory Effect</div>
         <div style={{ fontSize: 14, color: C.txt, lineHeight: 1.8 }}>
-          {d.insights?.['T5_territory_effect'] ||
-            `El New Territory redefinió el posicionamiento de Ford en Ecuador. Con ${N(fordVal)} unidades YTD representa el 36% del volumen total Ford y es el principal motor del crecimiento de +47% de la marca. A $35,990 en versión híbrida, captura exactamente donde el mercado está migrando.`}
+          El New Territory redefinió el posicionamiento de Ford en Ecuador. Con {N(fordVal)} unidades YTD representa el <strong>38% del volumen total Ford</strong> y es el principal motor del crecimiento de +73% de la marca. A $35,990 en versión híbrida, captura exactamente donde el mercado está migrando. Posición <strong>#5 nacional</strong> en su primer Q1 completo.
         </div>
       </Card>
     </div>
@@ -1260,7 +1352,7 @@ function T5({ d }: { d: any }) {
       const prices = (d.precios_competidores?.['SUV  HEV 25 - 40'] || []) as any[]
       const fc5 = d.ford_cards?.['T5_hev_25_40'] || {}
       const fordModels = [{ name: fc5.model || 'Territory', price: fc5.price || 35990, vol: fc5.v26 != null ? fc5.v26 : (fordEntry?.v26 || 0) }]
-      const _pcB=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src=['FORD',..._pcB.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>{if(b.brand==='FORD')return true;if((b.v26||0)>0)return true;return prices.filter((p:any)=>(p.marca||'').toUpperCase()===b.brand).some((p:any)=>(p.vol_override?.[scope]||0)>0)})
+      const _pcB=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src=['FORD',..._pcB.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>b.v26>0||b.brand==='FORD')
       const bbcBrands = _src.map(b => {
         // Ford uses general precios path
         const bPrices = prices.filter((p: any) => p.marca?.toUpperCase() === b.brand)
@@ -1363,15 +1455,15 @@ function T6({ d }: { d: any }) {
   const fordPos = filteredBrands.findIndex(b => b.brand === 'FORD') + 1
   const getModelNames = (brand: string) => (filters[brand] || []).filter((t: string) => t.length > 0).map((t: string) => t.replace(/-/g, ' ').toUpperCase())
 
-  // Province chart — Ford hardcoded, segment totals from data
-  const T6_FORD_PROV: Record<string,number> = { 'PICHINCHA':24, 'GUAYAS':11, 'MANABÍ':6, 'EL ORO':0 }
+  // Province chart
   const provChartData = PROVS.map(p => {
     const r = (provTotals || []).find((x: any) => (x.label || x.prov) === p)
     const v26 = r?.ytd2026 || 0, v25 = r?.ytd2025 || 0
-    const ford = T6_FORD_PROV[p] ?? 0
     const pct = v25 ? ((v26 - v25) / v25 * 100).toFixed(1) : '0'
-    const ms = v26 ? (ford / v26 * 100).toFixed(1) : '0'
-    return { prov: pn(p), '2025 YTD': v25, '2026 YTD': v26, 'Ford 2026': ford, delta: `${parseFloat(pct) >= 0 ? '+' : ''}${pct}%`, ms }
+    const fp = provMarcas[p] || []
+    const fr26 = fp.find((x: any) => x.year === '2026') || {} as any
+    const ms = v26 ? ((fr26['FORD'] || 0) / v26 * 100).toFixed(1) : '0'
+    return { prov: pn(p), '2025 YTD': v25, '2026 YTD': v26, 'Ford 2026': fr26['FORD'] || 0, delta: `${parseFloat(pct) >= 0 ? '+' : ''}${pct}%`, ms }
   })
   const PDL = (props: any) => { const { x, y, width, index } = props; if (!provChartData[index]) return null; const dd = provChartData[index].delta; return <text x={x + width / 2} y={y - 6} textAnchor="middle" fontSize={9} fontWeight={600} fill={dd.startsWith('-') ? C.dn : C.up}>{dd}</text> }
 
@@ -1390,12 +1482,12 @@ function T6({ d }: { d: any }) {
     <Hd tag="SUV Híbrido 40-50K" title="Análisis de marcas · Rango $40K-$50K Híbrido" />
     <Ins items={[...(d.insights?.['T6_hev_40_50'] || [])]} />
 
-    <div style={gr(1)}>
+    <div style={gr(2)}>
       <Card s={{ display: 'flex', alignItems: 'center', gap: 20, padding: '20px 28px' }}>
         <img src="/images/escapestline.png" alt="Escape ST-Line" style={{ height: 90, objectFit: 'contain', flexShrink: 0 }} />
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 18, fontWeight: 700, color: C.txt }}>Escape ST-Line</div>
-          <div style={{ fontSize: 13, color: C.ac, fontWeight: 600 }}>$44,990 · HEV</div>
+          <div style={{ fontSize: 13, color: C.ac, fontWeight: 600 }}>$46,990 · HEV</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
           <div style={{ textAlign: 'right' }}>
@@ -1403,6 +1495,12 @@ function T6({ d }: { d: any }) {
             <div style={{ fontSize: 11, color: C.sub, marginTop: 2 }}>un. YTD</div>
           </div>
           <Dl a={(()=>{const f6=(d.ford_cards?.['T6_hev_40_50'] as any)||{};return f6.v26!=null?f6.v26:(fordEntry?.v26||0)})()} b={(()=>{const f6=(d.ford_cards?.['T6_hev_40_50'] as any)||{};return f6.v25!=null?f6.v25:(fordEntry?.v25||0)})()}  />
+        </div>
+      </Card>
+      <Card s={{ background: C.dnB, border: `1px solid #FECACA`, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '24px 28px' }}>
+        <div style={{ fontSize: 11, color: C.dn, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 }}>Alerta de canibalización</div>
+        <div style={{ fontSize: 14, color: C.txt, lineHeight: 1.8 }}>
+          El Escape ST-Line HEV cae -50% YTD (14 a 7 un.) por canibalización directa del Territory. Territory captura volumen en el rango inferior con una propuesta de valor más agresiva. Monitorear si el ST-Line necesita reposicionamiento de precio o de comunicación.
         </div>
       </Card>
     </div>
@@ -1437,7 +1535,7 @@ function T6({ d }: { d: any }) {
       const prices = (d.precios_competidores?.['SUV  HEV 40 - 50'] || []) as any[]
       const fc6 = d.ford_cards?.['T6_hev_40_50'] || {}
       const fordModels = [{ name: fc6.model || 'Escape ST-Line', price: fc6.price || 46990, vol: fc6.v26 != null ? fc6.v26 : (fordEntry?.v26 || 0) }]
-      const _pcB=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src=['FORD',..._pcB.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>{if(b.brand==='FORD')return true;if((b.v26||0)>0)return true;return prices.filter((p:any)=>(p.marca||'').toUpperCase()===b.brand).some((p:any)=>(p.vol_override?.[scope]||0)>0)})
+      const _pcB=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src=['FORD',..._pcB.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>b.v26>0||b.brand==='FORD')
       const bbcBrands = _src.map(b => {
         // Ford uses general precios path
         const bPrices = prices.filter((p: any) => p.marca?.toUpperCase() === b.brand)
@@ -1491,31 +1589,15 @@ function T7({ d }: { d: any }) {
   const n60 = d.suv_60_80?.NACIONAL || []
   const pm55 = d.suv_55_80?.prov_marcas || {}
   const pm60 = d.suv_60_80?.prov_marcas || {}
+  const pt55 = d.suv_55_80?.por_provincia || []
+  const pt60 = d.suv_60_80?.por_provincia || []
   const filters55 = d.model_filters?.suv_55_80_everest || {}
   const filters60 = d.model_filters?.suv_55_80_explorer || {}
   const bCol = (b: string) => brandColor(b)
 
-  // Datos corregidos por provincia — hardcoded Mayo 2026
-  // T7 hardcoded province data — Mayo 2026
-  const pt55 = [
-    { label: 'PICHINCHA', ytd2025: 199, ytd2026: 262 },
-    { label: 'GUAYAS',    ytd2025: 92,  ytd2026: 194 },
-    { label: 'MANABÍ',    ytd2025: 6,   ytd2026: 35  },
-    { label: 'EL ORO',    ytd2025: 1,   ytd2026: 15  },
-  ]
-  const fordEverest: Record<string,number> = { PICHINCHA: 51, GUAYAS: 24, 'MANABÍ': 6, 'EL ORO': 2 }
-  const pt60 = [
-    { label: 'PICHINCHA', ytd2025: 30, ytd2026: 23 },
-    { label: 'GUAYAS',    ytd2025: 14, ytd2026: 16 },
-    { label: 'MANABÍ',    ytd2025: 3,  ytd2026: 0  },
-    { label: 'EL ORO',    ytd2025: 0,  ytd2026: 0  },
-  ]
-  const fordExplorer: Record<string,number> = { PICHINCHA: 8, GUAYAS: 7, 'MANABÍ': 0, 'EL ORO': 0 }
-
   const activeNac = sub === 'everest' ? n55 : n60
   const activePM = sub === 'everest' ? pm55 : pm60
   const activePT = sub === 'everest' ? pt55 : pt60
-  const activeFord = sub === 'everest' ? fordEverest : fordExplorer
   const activeFilters = sub === 'everest' ? filters55 : filters60
 
   const getRawRows = () => {
@@ -1601,10 +1683,9 @@ function T7({ d }: { d: any }) {
   }
 
   const provChartData = PROVS.map(p => {
-    const r = activePT.find((x: any) => x.label === p)
-    const v26 = r?.ytd2026 || 0
-    const v25 = r?.ytd2025 || 0
-    const f26 = activeFord[p] || 0
+    const v26 = getProvFilteredTotal(p, '2026')
+    const v25 = getProvFilteredTotal(p, '2025')
+    const f26 = getProvFordTotal(p, '2026')
     const pct = v25 ? ((v26 - v25) / v25 * 100).toFixed(1) : '0'
     const ms = v26 ? (f26 / v26 * 100).toFixed(1) : '0'
     return { prov: pn(p), '2025 YTD': v25, '2026 YTD': v26, 'Ford 2026': f26, delta: `${parseFloat(pct) >= 0 ? '+' : ''}${pct}%`, ms }
@@ -1641,7 +1722,7 @@ function T7({ d }: { d: any }) {
   return <>
     <Hd tag="SUV 55-80K" title="Análisis de marcas · Rango $55K-$80K" />
 
-    <div style={gr(3)}>
+    <div style={gr(2)}>
       <Card s={{ display: 'flex', alignItems: 'center', gap: 16, padding: '16px 20px' }}>
         <img src="/images/everest.png" alt="Everest" style={{ height: 80, objectFit: 'contain', flexShrink: 0 }} />
         <div style={{ flex: 1 }}>
@@ -1650,44 +1731,30 @@ function T7({ d }: { d: any }) {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 28, fontWeight: 700, color: C.navy, lineHeight: 1 }}>{N(95)}</div>
+            <div style={{ fontSize: 28, fontWeight: 700, color: C.navy, lineHeight: 1 }}>{N((d.ford_cards?.['T7_everest'] as any)?.v26 ?? everestV26)}</div>
             <div style={{ fontSize: 10, color: C.sub }}>un. YTD</div>
           </div>
-          <Dl a={95} b={31} />
+          <Dl a={(d.ford_cards?.['T7_everest'] as any)?.v26 ?? everestV26} b={(d.ford_cards?.['T7_everest'] as any)?.v25 ?? everestV25} />
         </div>
       </Card>
       <Card s={{ display: 'flex', alignItems: 'center', gap: 16, padding: '16px 20px' }}>
         <img src="/images/exploreractive.png" alt="Explorer" style={{ height: 80, objectFit: 'contain', flexShrink: 0 }} />
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: C.txt }}>Explorer</div>
-          <div style={{ fontSize: 12, color: C.ac, fontWeight: 600 }}>$89,990</div>
+          <div style={{ fontSize: 16, fontWeight: 700, color: C.txt }}>Explorer Active</div>
+          <div style={{ fontSize: 12, color: C.ac, fontWeight: 600 }}>$79,990</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 28, fontWeight: 700, color: C.navy, lineHeight: 1 }}>{N(18)}</div>
+            <div style={{ fontSize: 28, fontWeight: 700, color: C.navy, lineHeight: 1 }}>{N((d.ford_cards?.['T7_explorer_active'] as any)?.v26 ?? explorerV26)}</div>
             <div style={{ fontSize: 10, color: C.sub }}>un. YTD</div>
           </div>
-          <Dl a={18} b={25} />
-        </div>
-      </Card>
-      <Card s={{ display: 'flex', alignItems: 'center', gap: 16, padding: '16px 20px' }}>
-        <img src="/images/explorerplatinum.png" alt="Explorer Platinum" style={{ height: 80, objectFit: 'contain', flexShrink: 0 }} />
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: C.txt }}>Explorer Platinum</div>
-          <div style={{ fontSize: 12, color: C.ac, fontWeight: 600 }}>$99,990</div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
-          <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 28, fontWeight: 700, color: C.navy, lineHeight: 1 }}>{N(22)}</div>
-            <div style={{ fontSize: 10, color: C.sub }}>un. YTD</div>
-          </div>
-          <Dl a={22} b={3} />
+          <Dl a={(d.ford_cards?.['T7_explorer_active'] as any)?.v26 ?? explorerV26} b={(d.ford_cards?.['T7_explorer_active'] as any)?.v25 ?? explorerV25} />
         </div>
       </Card>
     </div>
 
     {/* Everest / Explorer sub-tabs */}
-    <SubTab tabs={[{ id: 'everest', label: 'Everest' }, { id: 'explorer', label: 'Explorer' }]} active={sub} onChange={(id) => { setSub(id); setScope('NACIONAL') }} />
+    <SubTab tabs={[{ id: 'everest', label: 'Everest' }, { id: 'explorer', label: 'Explorer Active' }]} active={sub} onChange={(id) => { setSub(id); setScope('NACIONAL') }} />
 
     {/* Province chart */}
     <Card s={{ marginBottom: 20 }}>
@@ -1721,7 +1788,7 @@ function T7({ d }: { d: any }) {
       const fp = sub === 'everest' ? 69990 : 79990
       const prices = (d.precios_competidores?.[pk] || []) as any[]
       const fordModels = [{ name: fm, price: fp, vol: fordEntry?.v26 || 0 }]
-      const _pcB=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src=['FORD',..._pcB.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>{if(b.brand==='FORD')return true;if((b.v26||0)>0)return true;return prices.some((p:any)=>(p.marca||'').toUpperCase()===b.brand && p.precio!=null)})
+      const _pcB=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src=['FORD',..._pcB.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>b.v26>0||b.brand==='FORD')
       const bbcBrands = _src.map(b => {
         // Ford uses general precios path
         const bPrices = prices.filter((p: any) => p.marca?.toUpperCase() === b.brand)
@@ -1731,28 +1798,7 @@ function T7({ d }: { d: any }) {
           const row = rows.find((r: any) => r.year === '2026') || {} as any
           const others = bPrices.filter((x:any) => x.modelo === p.modelo && x.trim !== p.trim).map((x:any) => x.trim || '')
           const computedVol = bbcVol(row, b.brand, trimKey, others)
-          let vol = p.vol_override?.[scope] != null ? p.vol_override[scope] : computedVol
-          if (b.brand === 'FORD') {
-            const hc = sub === 'everest' ? fordEverest : fordExplorer
-            const isActive = (p.trim||'').toUpperCase().includes('ACTIVE') || (p.modelo||'').toUpperCase().includes('ACTIVE')
-            const isPlatinum = (p.trim||'').toUpperCase().includes('PLATINUM') || (p.modelo||'').toUpperCase().includes('PLATINUM')
-            if (sub === 'everest') {
-              // Everest: hardcode all scopes
-              const hcNac = 95; const hcZO = 83
-              if (scope === 'NACIONAL') vol = hcNac
-              else if (scope === 'ZONA ORGU') vol = hcZO
-              else vol = hc[scope] ?? vol
-            } else {
-              // Explorer: Active uses hardcode, Platinum uses vol_override from JSON
-              if (isActive) {
-                if (scope === 'NACIONAL') vol = 18
-                else if (scope === 'ZONA ORGU') vol = 15
-                else vol = fordExplorer[scope] ?? vol
-              }
-              // Platinum: keep vol_override from JSON (already set above)
-            }
-          }
-          return { name: trimKey, price, vol }
+          return { name: trimKey, price, vol: (p.vol_override?.[scope] != null ? p.vol_override[scope] : computedVol) }
         })
         const modVol = models.reduce((s: number, m: any) => s + (m.vol || 0), 0); return { brand: shortName(b.brand), models, totalVol: modVol > 0 ? modVol : (b.v26 || 0), ms: 0, color: brandColor(b.brand) }
       }).filter(b => b.models.some(m => m.price > 0) || b.brand === 'FORD')
@@ -1809,29 +1855,6 @@ function T8({ d }: { d: any }) {
   const activeFilters = sub === 'expedition' ? filtersExp : sub === 'bronco' ? filtersBr : filtersEP
   // Explorer Platinum needs combined data from both sheets
   const isEP = sub === 'explorer_plat'
-
-  // Hardcoded province data Mayo 2026 — inamovible por admin
-  type ProvRow = { ytd2025: number, ytd2026: number, ford: number }
-  const T8_PROV: Record<string, Record<string, ProvRow>> = {
-    expedition: {
-      PICHINCHA: { ytd2025: 49, ytd2026: 39, ford: 5 },
-      GUAYAS:    { ytd2025: 45, ytd2026: 40, ford: 5 },
-      'MANABÍ':  { ytd2025: 1,  ytd2026: 3,  ford: 1 },
-      'EL ORO':  { ytd2025: 4,  ytd2026: 5,  ford: 0 },
-    },
-    explorer_plat: {
-      PICHINCHA: { ytd2025: 12, ytd2026: 18, ford: 9 },
-      GUAYAS:    { ytd2025: 11, ytd2026: 11, ford: 8 },
-      'MANABÍ':  { ytd2025: 0,  ytd2026: 0,  ford: 0 },
-      'EL ORO':  { ytd2025: 0,  ytd2026: 0,  ford: 0 },
-    },
-    bronco: {
-      PICHINCHA: { ytd2025: 1, ytd2026: 1, ford: 1 },
-      GUAYAS:    { ytd2025: 0, ytd2026: 0, ford: 0 },
-      'MANABÍ':  { ytd2025: 0, ytd2026: 0, ford: 0 },
-      'EL ORO':  { ytd2025: 0, ytd2026: 0, ford: 0 },
-    },
-  }
 
   // Merge two row arrays by summing values per key per year
   const mergeRows = (rows1: any[], rows2: any[]) => {
@@ -1903,11 +1926,20 @@ function T8({ d }: { d: any }) {
   const fordPos = filteredBrands.findIndex(b => b.brand === 'FORD') + 1
   const getModelNames = (brand: string) => (activeFilters[brand] || []).filter((t: string) => t.length > 0).map((t: string) => t.replace(/-/g, ' ').toUpperCase())
 
-  // Province chart — sum brand totals for brands in activeFilters
+  // Province chart with filtered totals
   const getProvFilteredTotal = (p: string, yr: string) => {
     const fp = activePM[p] || []
     const row = fp.find((x: any) => x.year === yr) || {} as any
-    return Object.keys(activeFilters).reduce((s, brand) => s + ((row[brand] as number) || 0), 0)
+    let total = 0
+    Object.keys(activeFilters).forEach(brand => {
+      const terms = activeFilters[brand] || []
+      if (!terms.length) return
+      Object.entries(row).forEach(([k, v]) => {
+        if (k === 'year' || k === brand) return
+        if (k.startsWith(brand + ' . ') && terms.some((t: string) => k.toUpperCase().includes(t.toUpperCase()))) total += ((v as number) || 0)
+      })
+    })
+    return total
   }
   const getProvFordTotal = (p: string, yr: string) => {
     const terms = activeFilters['FORD'] || []
@@ -1932,10 +1964,9 @@ function T8({ d }: { d: any }) {
     return total
   }
   const provChartData = PROVS.map(p => {
-    const hc = T8_PROV[sub]?.[p]
-    const v26 = hc?.ytd2026 ?? 0
-    const v25 = hc?.ytd2025 ?? 0
-    const f26 = hc?.ford ?? 0
+    const v26 = getProvFilteredTotal(p, '2026')
+    const v25 = getProvFilteredTotal(p, '2025')
+    const f26 = getProvFordTotal(p, '2026')
     const pct = v25 ? ((v26 - v25) / v25 * 100).toFixed(1) : '0'
     const ms = v26 ? (f26 / v26 * 100).toFixed(1) : '0'
     return { prov: pn(p), '2025 YTD': v25, '2026 YTD': v26, 'Ford 2026': f26, delta: `${parseFloat(pct) >= 0 ? '+' : ''}${pct}%`, ms }
@@ -1972,7 +2003,7 @@ function T8({ d }: { d: any }) {
   return <>
     <Hd tag="SUV +80K" title="Análisis de marcas · Rango +$80K" />
 
-    <div style={gr(2)}>
+    <div style={gr(3)}>
       <Card s={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 18px' }}>
         <img src="/images/expeditionplatinum.png" alt="Expedition" style={{ height: 60, objectFit: 'contain', flexShrink: 0 }} />
         <div style={{ flex: 1 }}>
@@ -1997,9 +2028,21 @@ function T8({ d }: { d: any }) {
           <div style={{ fontSize: 9, color: C.sub }}>un. YTD</div>
         </div>
       </Card>
+      <Card s={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 18px' }}>
+        <img src="/images/explorerplatinum.png" alt="Explorer Platinum" style={{ height: 60, objectFit: 'contain', flexShrink: 0 }} />
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: C.txt }}>Explorer Platinum</div>
+          <div style={{ fontSize: 11, color: C.ac, fontWeight: 600 }}>${N((d.ford_cards?.['T8_explorer_plat'] as any)?.price || 94990)}</div>
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: C.navy }}>{N((d.ford_cards?.['T8_explorer_plat'] as any)?.v26 ?? getCardFordVal('suv_80plus_explorer_plat', '2026'))}</div>
+          <Dl a={(d.ford_cards?.['T8_explorer_plat'] as any)?.v26 ?? getCardFordVal('suv_80plus_explorer_plat', '2026')} b={(d.ford_cards?.['T8_explorer_plat'] as any)?.v25 ?? getCardFordVal('suv_80plus_explorer_plat', '2025')} />
+          <div style={{ fontSize: 9, color: C.sub }}>un. YTD</div>
+        </div>
+      </Card>
     </div>
 
-    <SubTab tabs={[{ id: 'expedition', label: 'Expedition' }, { id: 'bronco', label: 'Bronco' }]} active={sub} onChange={(id) => { setSub(id); setScope('NACIONAL') }} />
+    <SubTab tabs={[{ id: 'expedition', label: 'Expedition' }, { id: 'bronco', label: 'Bronco' }, { id: 'explorer_plat', label: 'Explorer Platinum' }]} active={sub} onChange={(id) => { setSub(id); setScope('NACIONAL') }} />
 
     {/* Province chart */}
     <Card s={{ marginBottom: 20 }}>
@@ -2033,7 +2076,7 @@ function T8({ d }: { d: any }) {
       if (!pk) return null
       const prices = (d.precios_competidores?.[pk] || []) as any[]
       const fordModels = [{ name: fmMap[sub], price: fpMap[sub], vol: fordEntry?.v26 || 0 }]
-      const _pcB=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src=['FORD',..._pcB.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>{if(b.brand==='FORD')return true;if((b.v26||0)>0)return true;return prices.filter((p:any)=>(p.marca||'').toUpperCase()===b.brand).some((p:any)=>(p.vol_override?.[scope]||0)>0)})
+      const _pcB=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src=['FORD',..._pcB.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>b.v26>0||b.brand==='FORD')
       const bbcBrands = _src.map(b => {
         // Ford uses general precios path
         const bPrices = prices.filter((p: any) => p.marca?.toUpperCase() === b.brand)
@@ -2135,8 +2178,8 @@ function T9({ d }: { d: any }) {
 
   // Get segments based on scope
   const getSegs = () => {
-    if (scope === 'NACIONAL') return segsNac.map(s => ({ seg: s.seg, y2024: s.y2024, y2025: s.y2025, y2026: s.y2026 }))
-    if (scope === 'ZONA ORGU') return segsOrgu.map(s => ({ seg: s.seg, y2024: s.y2024, y2025: s.y2025, y2026: s.y2026 }))
+    if (scope === 'NACIONAL') return segsNac.map(s => ({ seg: s.seg, y2024: s.ytd2024, y2025: s.ytd2025, y2026: s.ytd2026 }))
+    if (scope === 'ZONA ORGU') return segsOrgu.map(s => ({ seg: s.seg, y2024: s.ytd2024, y2025: s.ytd2025, y2026: s.ytd2026 }))
     return Object.entries(segGroups).map(([seg, pds]) => {
       const prov = pds.find((p: any) => p.label === scope)
       return { seg, y2024: prov?.ytd2024 || 0, y2025: prov?.ytd2025 || 0, y2026: prov?.ytd2026 || 0 }
@@ -2263,11 +2306,20 @@ function T10({ d }: { d: any }) {
     return dn ? [dn] : []
   }
 
-  // Province chart — sum brand totals for brands in activeFilters
+  // Province chart with filtered totals
   const getProvFilteredTotal = (p: string, yr: string) => {
     const fp = activePM[p] || []
     const row = fp.find((x: any) => x.year === yr) || {} as any
-    return Object.keys(activeFilters).reduce((s, brand) => s + ((row[brand] as number) || 0), 0)
+    let total = 0
+    Object.keys(activeFilters).forEach(brand => {
+      const terms = activeFilters[brand] || []
+      if (!terms.length) return
+      Object.entries(row).forEach(([k, v]) => {
+        if (k === 'year' || k === brand) return
+        if (k.startsWith(brand + ' . ') && terms.some((t: string) => k.toUpperCase().includes(t.toUpperCase()))) total += ((v as number) || 0)
+      })
+    })
+    return total
   }
   const getProvFordTotal = (p: string, yr: string) => {
     const terms = activeFilters['FORD'] || []
@@ -2383,7 +2435,7 @@ function T10({ d }: { d: any }) {
       const fp = sub === 'xl' ? 53990 : 67990
       const prices = (d.precios_competidores?.['Pick up TM'] || []) as any[]
       const fordModels = [{ name: fm, price: fp, vol: fordEntry?.v26 || 0 }]
-      const _pcB=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src=['FORD',..._pcB.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>{if(b.brand==='FORD')return true;if((b.v26||0)>0)return true;return prices.filter((p:any)=>(p.marca||'').toUpperCase()===b.brand).some((p:any)=>(p.vol_override?.[scope]||0)>0)})
+      const _pcB=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src=['FORD',..._pcB.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>b.v26>0||b.brand==='FORD')
       const bbcBrands = _src.map(b => {
         // Ford uses general precios path
         const bPrices = prices.filter((p: any) => p.marca?.toUpperCase() === b.brand)
@@ -2508,26 +2560,54 @@ function T11({ d }: { d: any }) {
     return dn ? [dn] : []
   }
 
-  // Province chart — sum brand totals for brands in activeFilters
+  // Province chart with filtered totals
   const getProvFilteredTotal = (p: string, yr: string) => {
     const fp = provMarcas[p] || []
     const row = fp.find((x: any) => x.year === yr) || {} as any
-    return Object.keys(activeFilters).reduce((s, brand) => s + ((row[brand] as number) || 0), 0)
+    let total = 0
+    Object.keys(activeFilters).forEach(brand => {
+      const terms = activeFilters[brand] || []
+      if (!terms.length) return
+      // Find deepest matching keys only (with specs like AC, CD) to avoid double-counting subtotals
+      const matched: string[] = []
+      Object.entries(row).forEach(([k, v]) => {
+        if (k === 'year' || k === brand) return
+        if (k.startsWith(brand + ' . ') && terms.some((t: string) => k.toUpperCase().includes(t.toUpperCase()))) matched.push(k)
+      })
+      // For each matched key, only add if no other matched key is a child of it
+      matched.forEach(k => {
+        const isSubtotal = matched.some(other => other !== k && other.startsWith(k + ' . '))
+        // Skip double-prefixed subtotals like "BRAND . BRAND . MODEL"
+        const parts = k.split(' . ')
+        const isDoublePrefixed = parts.length >= 3 && parts[0] === parts[1]
+        if (!isSubtotal && !isDoublePrefixed) total += ((row[k] as number) || 0)
+      })
+    })
+    return total
   }
-
-  // Hardcoded province data Mayo 2026 — Full Size segmento
-  const T11_PROV: Record<string, {ytd2025:number, ytd2026:number, ford:number}> = {
-    PICHINCHA: { ytd2025: 96,  ytd2026: 101, ford: 45 },
-    GUAYAS:    { ytd2025: 85,  ytd2026: 88,  ford: 31 },
-    'MANABÍ':  { ytd2025: 3,   ytd2026: 13,  ford: 9  },
-    'EL ORO':  { ytd2025: 1,   ytd2026: 8,   ford: 0  },
+  const getProvFordTotal = (p: string, yr: string) => {
+    const terms = activeFilters['FORD'] || []
+    if (!terms.length) return 0
+    const fp = provMarcas[p] || []
+    const row = fp.find((x: any) => x.year === yr) || {} as any
+    const matched: string[] = []
+    Object.entries(row).forEach(([k, v]) => {
+      if (k.startsWith('FORD . ') && terms.some((t: string) => k.toUpperCase().includes(t.toUpperCase()))) matched.push(k)
+    })
+    let total = 0
+    matched.forEach(k => {
+      const isSubtotal = matched.some(other => other !== k && other.startsWith(k + ' . '))
+      const parts = k.split(' . ')
+      const isDoublePrefixed = parts.length >= 3 && parts[0] === parts[1]
+      if (!isSubtotal && !isDoublePrefixed) total += ((row[k] as number) || 0)
+    })
+    if (total === 0 && (row['FORD'] as number) > 0) total = (row['FORD'] as number) || 0
+    return total
   }
-
   const provChartData = PROVS.map(p => {
-    const hc = T11_PROV[p]
-    const v26 = hc?.ytd2026 ?? 0
-    const v25 = hc?.ytd2025 ?? 0
-    const f26 = hc?.ford ?? 0
+    const v26 = getProvFilteredTotal(p, '2026')
+    const v25 = getProvFilteredTotal(p, '2025')
+    const f26 = getProvFordTotal(p, '2026')
     const pct = v25 ? ((v26 - v25) / v25 * 100).toFixed(1) : '0'
     const ms = v26 ? (f26 / v26 * 100).toFixed(1) : '0'
     return { prov: pn(p), '2025 YTD': v25, '2026 YTD': v26, 'Ford 2026': f26, delta: `${parseFloat(pct) >= 0 ? '+' : ''}${pct}%`, ms }
@@ -2567,14 +2647,14 @@ function T11({ d }: { d: any }) {
         <img src="/images/f150xlt.png" alt="F-150 XLT" style={{ height: 70, objectFit: 'contain', flexShrink: 0 }} />
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 16, fontWeight: 700, color: C.txt }}>F-150 XLT</div>
-          <div style={{ fontSize: 12, color: C.ac, fontWeight: 600 }}>${N((d.ford_cards?.['T11_fullsize'] as any)?.price || 79990)} · Gasolina</div>
+          <div style={{ fontSize: 12, color: C.ac, fontWeight: 600 }}>${N((d.ford_cards?.['T11_ranger_xlt'] as any)?.price || 75990)} · Gasolina</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 28, fontWeight: 700, color: C.navy, lineHeight: 1 }}>{N((d.ford_cards?.['T11_fullsize'] as any)?.v26 ?? 45)}</div>
+            <div style={{ fontSize: 28, fontWeight: 700, color: C.navy, lineHeight: 1 }}>{N((d.ford_cards?.['T11_ranger_xlt'] as any)?.v26 ?? xltV26)}</div>
             <div style={{ fontSize: 10, color: C.sub }}>un. YTD</div>
           </div>
-          <Dl a={(d.ford_cards?.['T11_fullsize'] as any)?.v26 ?? 45} b={(d.ford_cards?.['T11_fullsize'] as any)?.v25 ?? 43} />
+          <Dl a={(d.ford_cards?.['T11_ranger_xlt'] as any)?.v26 ?? xltV26} b={(d.ford_cards?.['T11_ranger_xlt'] as any)?.v25 ?? xltV25} />
         </div>
       </Card>
       <Card s={{ display: 'flex', alignItems: 'center', gap: 16, padding: '16px 20px' }}>
@@ -2639,7 +2719,7 @@ function T11({ d }: { d: any }) {
         { name: 'F-150 Lariat', price: 89990, vol: lariatV26 },
         { name: 'F-150 Platinum', price: 99990, vol: platV26 },
       ]
-      const _pcB=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src=['FORD',..._pcB.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>{if(b.brand==='FORD')return true;if((b.v26||0)>0)return true;return prices.filter((p:any)=>(p.marca||'').toUpperCase()===b.brand).some((p:any)=>(p.vol_override?.[scope]||0)>0)})
+      const _pcB=[...new Set(prices.filter((p:any)=>p.precio!=null).map((p:any)=>(p.marca||'').toUpperCase()).filter(Boolean))];const _src=['FORD',..._pcB.filter(b=>b!=='FORD')].map(brand=>{const fb=filteredBrands.find((x:any)=>x.brand===brand);if(fb)return fb;const _r=(rows.find((r:any)=>r.year==='2026')||{}) as any;return{brand,v26:(_r[brand] as number)||0,v25:0,v24:0}}).filter((b:any)=>b.v26>0||b.brand==='FORD')
       const bbcBrands = _src.map(b => {
         // Ford uses general precios path
         const bPrices = prices.filter((p: any) => p.marca?.toUpperCase() === b.brand)
@@ -2688,85 +2768,67 @@ function T11({ d }: { d: any }) {
 }
 
 function T12({ d }: { d: any }) {
-  // Use NACIONAL totals for T12 hero
-  const ytdF = (d.ford_ytd_nacional || []) as any[]
+  const ytdF = (d.ford_ytd || []) as any[]
   const fT = ytdF.find((r: any) => r.cat === 'Total general') || {} as any
-  const mktT = (d.mercado_ytd_nacional || []).find((r: any) => r.cat === 'Total general') || {} as any
+  const mktT = (d.mercado_ytd || []).find((r: any) => r.cat === 'Total general') || {} as any
   const ms = mktT.ytd2026 ? ((fT.ytd2026 || 0) / mktT.ytd2026 * 100).toFixed(2) : '0'
   const growth = fT.ytd2025 ? ((fT.ytd2026 / fT.ytd2025 - 1) * 100).toFixed(1) : '0'
   const months = d.months_ytd || 5
 
-  const cardVal = (key: string, yr: string) => {
-    const card = (d.ford_cards?.[key] as any)
-    if (!card) return 0
-    return yr === '2026' ? (card.v26 || 0) : (card.v25 || 0)
-  }
-  const pcVal = (seg: string, yr: string) => {
-    const entries = (d.precios_competidores?.[seg] || []) as any[]
-    const ford = entries.find((e: any) => e.marca?.toUpperCase() === 'FORD')
-    if (!ford) return 0
-    return (ford.vol_override || {})['NACIONAL'] || 0
+  // Calculate each model from data
+  const getVal = (section: string, yr: string, terms: string[]) => {
+    const rows = d[section]?.NACIONAL || []
+    const r = rows.find((x: any) => x.year === yr) || {} as any
+    let total = 0
+    Object.entries(r).forEach(([k, v]) => {
+      if (k === 'year' || k === 'FORD' || k.includes(' . ')) return
+      if (terms.some(t => k.toUpperCase().includes(t.toUpperCase()))) total += ((v as number) || 0)
+    })
+    return total
   }
 
   const suvs = [
     { name: 'New Territory', trim: 'Titanium · Titanium Plus', fuel: 'HEV', price: '$35,990', img: '/images/territory.png',
-      v26: 296, v25: 0,
-      segment: 'SUV HEV 25-40K', highlight: 'Motor del crecimiento Ford' },
+      v26: getVal('suv_25_40_fhev', '2026', ['TERRITORY TITANIUM']), v25: 0, segment: 'SUV HEV 25-40K', highlight: 'Motor del crecimiento Ford' },
     { name: 'Escape 1.5', trim: 'Titanium', fuel: 'Gasolina', price: '$35,990', img: '/images/escape15.png',
-      v26: 45, v25: 103,
-      segment: 'SUV Gas 25-40K', highlight: 'Inventario residual' },
-    { name: 'Escape ST-Line', trim: 'ST-Line', fuel: 'HEV', price: '$44,990', img: '/images/escapestline.png',
-      v26: 45, v25: 34,
-      segment: 'SUV HEV 40-50K', highlight: 'Monitorear' },
-    { name: 'Everest Active', trim: 'Active', fuel: 'Diésel', price: '$69,990', img: '/images/everest.png',
-      v26: 95, v25: 31,
-      segment: 'SUV 55-80K', highlight: '#3 en su segmento' },
-    { name: 'Explorer Active', trim: 'Active', fuel: 'Gasolina', price: '$89,990', img: '/images/exploreractive.png',
-      v26: 18, v25: 25,
-      segment: 'SUV 60-80K', highlight: 'Estable' },
-    { name: 'Explorer Platinum', trim: 'Platinum', fuel: 'Gasolina', price: '$99,990', img: '/images/explorerplatinum.png',
-      v26: 22, v25: 3,
-      segment: 'SUV 60-80K', highlight: 'Premium' },
+      v26: getVal('suv_25_40_gas', '2026', ['ESCAPE']), v25: getVal('suv_25_40_gas', '2025', ['ESCAPE']), segment: 'SUV Gas 25-40K', highlight: 'Inventario residual' },
+    { name: 'Escape ST-Line', trim: 'ST-Line', fuel: 'HEV', price: '$46,990', img: '/images/escapestline.png',
+      v26: getVal('suv_40_50', '2026', ['ESCAPE ST']), v25: getVal('suv_40_50', '2025', ['ESCAPE ST']), segment: 'SUV HEV 40-50K', highlight: 'Monitorear' },
+    { name: 'Everest', trim: 'Active', fuel: 'Gasolina', price: '$69,990', img: '/images/everest.png',
+      v26: getVal('suv_55_80', '2026', ['EVEREST']), v25: getVal('suv_55_80', '2025', ['EVEREST']), segment: 'SUV 55-80K', highlight: '#3 en su segmento' },
+    { name: 'Explorer Active', trim: 'Active', fuel: 'Gasolina', price: '$79,990', img: '/images/exploreractive.png',
+      v26: getVal('suv_60_80', '2026', ['EXPLORER ACTIVE']), v25: getVal('suv_60_80', '2025', ['EXPLORER ACTIVE']), segment: 'SUV 60-80K', highlight: 'Estable' },
+    { name: 'Explorer Platinum', trim: 'Platinum', fuel: 'Gasolina', price: '$94,990', img: '/images/explorerplatinum.png',
+      v26: getVal('suv_60_80', '2026', ['EXPLORER PLATINUM']), v25: getVal('suv_60_80', '2025', ['EXPLORER PLATINUM']), segment: 'SUV 60-80K', highlight: 'Premium' },
     { name: 'Bronco', trim: 'Wildtrak · Badlands', fuel: 'Gasolina', price: '$119,990', img: '/images/bronco.png',
-      v26: cardVal('T8_bronco', '2026') || 1,
-      v25: cardVal('T8_bronco', '2025') || 0,
-      segment: 'SUV +80K', highlight: 'Sin unidades YTD' },
+      v26: getVal('suv_80plus', '2026', ['BRONCO']), v25: getVal('suv_80plus', '2025', ['BRONCO']), segment: 'SUV +80K', highlight: 'Sin unidades YTD' },
     { name: 'Expedition', trim: 'Platinum', fuel: 'Gasolina', price: '$129,990', img: '/images/expeditionplatinum.png',
-      v26: cardVal('T8_expedition', '2026') || 4,
-      v25: cardVal('T8_expedition', '2025') || 0,
-      segment: 'SUV +80K', highlight: 'Premium estable' },
+      v26: getVal('suv_80plus', '2026', ['EXPEDITION']), v25: getVal('suv_80plus', '2025', ['EXPEDITION']), segment: 'SUV +80K', highlight: 'Premium estable' },
   ]
   const pickups = [
     { name: 'Ranger XL', trim: 'XL', fuel: 'Diesel TM 4x4', price: '$53,990', img: '/images/rangerxl.png',
-      v26: 42, v25: 73,
-      segment: 'Pickup Diesel TM', highlight: 'Mid Size manual' },
+      v26: (d.pick_diesel_tm?.NACIONAL?.find((r:any)=>r.year==='2026') || {})['FORD'] || 0,
+      v25: (d.pick_diesel_tm?.NACIONAL?.find((r:any)=>r.year==='2025') || {})['FORD'] || 0, segment: 'Pickup Diesel TM', highlight: 'Mid Size manual' },
     { name: 'Ranger XLT', trim: 'XLT', fuel: 'Diesel TA 4x4', price: '$67,990', img: '/images/rangerxlt.png',
-      v26: 54, v25: 50,
-      segment: 'Pickup Diesel TA', highlight: 'Mid Size automática' },
-    { name: 'F-150 XLT', trim: 'XLT', fuel: 'Gasolina', price: '$79,990', img: '/images/f150xlt.png',
-      v26: 45, v25: 43,
-      segment: 'Full Size', highlight: '#1 vs RAM' },
-    { name: 'F-150 Lariat', trim: 'Lariat', fuel: 'Gasolina', price: '$85,990', img: '/images/f150lariat.png',
-      v26: cardVal('T11_lariat', '2026'),
-      v25: cardVal('T11_lariat', '2025'),
-      segment: 'Full Size Premium', highlight: 'Dominio premium' },
-    { name: 'F-150 Platinum', trim: 'Platinum', fuel: 'Gasolina', price: '$95,990', img: '/images/f150platinum.png',
-      v26: cardVal('T11_platinum', '2026'),
-      v25: cardVal('T11_platinum', '2025'),
-      segment: 'Full Size Premium', highlight: 'Premium' },
+      v26: (d.pick_diesel_ta?.NACIONAL?.find((r:any)=>r.year==='2026') || {})['FORD'] || 0,
+      v25: (d.pick_diesel_ta?.NACIONAL?.find((r:any)=>r.year==='2025') || {})['FORD'] || 0, segment: 'Pickup Diesel TA', highlight: 'Mid Size automática' },
+    { name: 'F-150 XLT', trim: 'XLT', fuel: 'HEV', price: '$75,990', img: '/images/f150xlt.png',
+      v26: getVal('pick_fullsize', '2026', ['F150 XLT', 'F-150 XLT']), v25: getVal('pick_fullsize', '2025', ['F150 XLT', 'F-150 XLT']), segment: 'Full Size', highlight: '#1 vs RAM' },
+    { name: 'F-150 Lariat + Platinum', trim: 'Lariat · Platinum', fuel: 'HEV', price: '$85,990 – $95,990', img: '/images/f150lariat.png',
+      v26: getVal('pick_fullsize', '2026', ['F150 LARIAT', 'F150 PLATINUM']), v25: getVal('pick_fullsize', '2025', ['F150 LARIAT', 'F150 PLATINUM']), segment: 'Full Size Premium', highlight: 'Dominio premium' },
     { name: 'F-150 Raptor', trim: 'Raptor', fuel: 'Gasolina', price: '$119,990', img: '/images/f150platinum.png',
-      v26: 12, v25: 0, segment: 'Full Size', highlight: 'Performance · Nuevo' },
+      v26: getVal('pick_fullsize', '2026', ['F150 RAPTOR', 'F-150 RAPTOR']), v25: getVal('pick_fullsize', '2025', ['F150 RAPTOR', 'F-150 RAPTOR']), segment: 'Full Size', highlight: 'Performance' },
   ]
 
   return <>
-    <Hd tag="Ford Portfolio Ecuador" title={`Rendimiento ${d.report_month} · Todos los modelos`} />
+    <Hd tag="Ford Portfolio Ecuador" title="Rendimiento Abril 2026 · Todos los modelos" />
     <Ins items={[...(d.insights?.['T12_portafolio'] || [])]} />
 
     <Card s={{ background: `linear-gradient(135deg, ${C.navy}, #1E3A5F)`, padding: '28px 32px', marginBottom: 24 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24 }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 36, fontWeight: 700, color: '#fff', lineHeight: 1 }}>{N(fT.ytd2026)}</div>
-          <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 4 }}>Unidades YTD Nacional</div>
+          <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 4 }}>Unidades YTD</div>
         </div>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 36, fontWeight: 700, color: '#4ADE80', lineHeight: 1 }}>+{growth}%</div>
@@ -2774,7 +2836,7 @@ function T12({ d }: { d: any }) {
         </div>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 36, fontWeight: 700, color: C.sky, lineHeight: 1 }}>{ms}%</div>
-          <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 4 }}>Market Share Nacional</div>
+          <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 4 }}>Market Share</div>
         </div>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 36, fontWeight: 700, color: '#FBBF24', lineHeight: 1 }}>{N(fc(fT.ytd2026 || 0, months))}</div>

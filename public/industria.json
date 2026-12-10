@@ -1,0 +1,159 @@
+{
+ "g25": {
+  "comb": [
+   "GASOLINA"
+  ],
+  "trans": [
+   "TA"
+  ],
+  "seg": [],
+  "franjas": [
+   20,
+   30,
+   40
+  ],
+  "trac": []
+ },
+ "h25": {
+  "comb": [
+   "HIBRIDO"
+  ],
+  "trans": [
+   "TA"
+  ],
+  "seg": [],
+  "franjas": [
+   30
+  ],
+  "trac": [
+   "4X2"
+  ]
+ },
+ "h40": {
+  "comb": [
+   "HIBRIDO"
+  ],
+  "trans": [
+   "TA"
+  ],
+  "seg": [],
+  "franjas": [
+   40
+  ]
+ },
+ "s5070": {
+  "comb": [],
+  "trans": [
+   "TA"
+  ],
+  "seg": [],
+  "franjas": [
+   50,
+   60
+  ],
+  "trac": [
+   "4X4"
+  ]
+ },
+ "s70100": {
+  "comb": [
+   "GASOLINA"
+  ],
+  "trans": [
+   "TA"
+  ],
+  "seg": [],
+  "franjas": [
+   80,
+   90
+  ]
+ },
+ "s100br": {
+  "comb": [],
+  "trans": [
+   "TA"
+  ],
+  "seg": [],
+  "franjas": [
+   100,
+   110,
+   120
+  ],
+  "trac": [
+   "4X4"
+  ]
+ },
+ "s100ex": {
+  "comb": [],
+  "trans": [
+   "TA"
+  ],
+  "seg": [],
+  "franjas": [
+   110,
+   120,
+   130,
+   140,
+   150
+  ]
+ },
+ "pdtm": {
+  "comb": [
+   "DIESEL"
+  ],
+  "trans": [
+   "TM"
+  ],
+  "seg": [],
+  "franjas": [
+   50,
+   60,
+   40
+  ],
+  "trac": [
+   "4X4"
+  ]
+ },
+ "pdta": {
+  "comb": [
+   "DIESEL"
+  ],
+  "trans": [
+   "TA"
+  ],
+  "seg": [],
+  "franjas": [
+   60,
+   70,
+   50
+  ],
+  "trac": [
+   "4X4"
+  ]
+ },
+ "pfull": {
+  "comb": [],
+  "trans": [
+   "TA"
+  ],
+  "seg": [
+   "FULL SIZE PICK UPS"
+  ],
+  "franjas": [
+   60,
+   70,
+   80,
+   90,
+   100,
+   110,
+   120,
+   130,
+   140,
+   150,
+   160,
+   170,
+   180,
+   190
+  ]
+ }
+}
