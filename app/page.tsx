@@ -3,13 +3,12 @@
 import { useState, useEffect, useMemo } from 'react'
 import { ReportData } from './types'
 import { N, getBrandColor, shortName } from './utils'
-import Industria from './components/Industria'
-import Combustibles from './components/Combustibles'
 import SuvSegmentos from './components/SuvSegmentos'
 import PuSegmentos from './components/PuSegmentos'
 import FordPortfolio from './components/FordPortfolio'
 import ResumenEjecutivo from './components/ResumenEjecutivo'
 import IndustriaNueva from './components/IndustriaNueva'
+import CombustiblesNuevo from './components/CombustiblesNuevo'
 import Gas2540 from './components/Gas2540'
 import Hev2540 from './components/Hev2540'
 import TabModelos from './components/TabModelos'
@@ -81,7 +80,7 @@ const CFG_MODELOS: Record<string, any> = {
 const TABS = [
   { id: 'res', l: 'Resumen Ejecutivo' },
   { id: 'ind', l: 'Industria' },
-  { id: 'indn', l: 'Industria (nueva)' }, { id: 'comb', l: 'Combustibles' }, { id: 'seg', l: 'SUV Segmentos' },
+  { id: 'comb', l: 'Combustibles' }, { id: 'seg', l: 'SUV Segmentos' },
   { id: 'g25', l: 'Gas 25-40K' }, { id: 'h25', l: 'HEV 30-40K' }, { id: 'h40', l: 'HEV 40-50K' },
   { id: 's55', l: 'SUV 50-70K' }, { id: 's80', l: 'SUV 70-100K' }, { id: 's100', l: 'SUV 100-140K' },
   { id: 'pcat', l: 'PU Segmentos' }, { id: 'pdtm', l: 'PU Diesel TM' }, { id: 'pd', l: 'PU Diesel TA' }, { id: 'pf', l: 'PU Full Size' },
@@ -490,46 +489,10 @@ export default function Page() {
       </div>
     </nav>
 
-    {/* HERO — ONLY ON INDUSTRIA */}
-    {tab === 'ind' && !mensual && <div style={{ background: `linear-gradient(135deg,${C.night},#0F2B5E)`, padding: '28px 32px 32px' }}>
-      <div style={{ maxWidth: 1360, margin: '0 auto' }}>
-        {(() => {
-          const months = (data as any).months_ytd || 5
-          const monthNames = ['','Ene','Ene-Feb','Ene-Mar','Ene-Abr','Ene-May','Ene-Jun','Ene-Jul','Ene-Ago','Ene-Sep','Ene-Oct','Ene-Nov','Ene-Dic']
-          const ytdLabel = monthNames[months] || `${months}m`
-          // Título según cuánto crece Ford frente al mercado (±5% = al mismo ritmo)
-          const gF = parseFloat(dFord), gI = parseFloat(dInd)
-          const ratio = gF > 0 && gI > 0 ? gF / gI : 0
-          const titulo = ratio >= 0.95 && ratio <= 1.05 ? 'Ford crece al ritmo del mercado'
-            : ratio > 1.05 ? `Ford crece ${ratio.toFixed(2)}x más rápido que el mercado`
-            : gF > gI ? 'Ford supera al mercado' : 'Ford queda por debajo del mercado'
-          const fcts = fc(fT.ytd2026 || 0, months)
-          const indFcts = fc(mT.ytd2026 || 0, months)
-          return <>
-            <div style={{ fontSize: 11, color: C.sky, letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 6 }}>{data.report_month} · YTD Comparable {ytdLabel}</div>
-            <h1 style={{ fontSize: 24, fontWeight: 700, color: '#fff', margin: '0 0 4px' }}>{titulo}</h1>
-            <p style={{ fontSize: 13, color: '#7BA8D4', margin: '0 0 20px' }}>Industria +{dInd}% vs Ford +{dFord}% YTD comparable ({ytdLabel.toLowerCase()} 2026 vs 2025)</p>
-            <div style={gr(4, 16)}>
-              {[
-                { l: 'Industria YTD', v: N(mT.ytd2026), s: `↑ +${dInd}% vs ${N(mT.ytd2025)} un. (2025 YTD)`, c: C.sky },
-                { l: 'Ford Nacional YTD', v: N(fT.ytd2026), s: `↑ +${dFord}% vs ${N(fT.ytd2025)} un. (2025 YTD)`, c: '#10B981' },
-                { l: 'Market Share Ford', v: `${msF}%`, s: `vs ${ms25}% (2025 YTD)`, c: C.gld },
-                { l: 'Forecast 2026', v: N(fcts), s: `Proyección lineal · ${months} meses × ${(12 / months).toLocaleString('es-EC', { maximumFractionDigits: 2 })}`, c: '#94A3B8' },
-              ].map((k, i) => <div key={i} style={{ background: 'rgba(255,255,255,.07)', borderRadius: 14, padding: '16px 20px', borderLeft: `4px solid ${k.c}` }}>
-                <div style={{ fontSize: 10, color: '#7BA8D4', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>{k.l}</div>
-                <div style={{ fontSize: 32, fontWeight: 700, color: '#fff', lineHeight: 1 }}>{k.v}</div>
-                <div style={{ fontSize: 12, color: '#4ade80', marginTop: 6 }}>{k.s}</div>
-              </div>)}
-            </div>
-          </>
-        })()}
-      </div>
-    </div>}
-
     {/* CONTENT */}
     <main style={{ maxWidth: 1360, margin: '0 auto', padding: '28px 32px 80px' }}>
-      {tab === 'ind' && (mensual ? <Industria datos={mensual} comentarios={(data as any).insights?.['T1_industria']} /> : <T1 d={data} />)}
-      {tab === 'comb' && (mensual ? <Combustibles datos={mensual} /> : <T2 d={data} />)}
+      {tab === 'ind' && <IndustriaNueva />}
+      {tab === 'comb' && <CombustiblesNuevo />}
       {tab === 'seg' && <SuvSegmentos respaldo={<T3 d={data} />} />}
       {tab === 'g25' && <Gas2540 d={data} respaldo={<T4 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'h25' && <Hev2540 d={data} respaldo={<T5 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
@@ -542,7 +505,6 @@ export default function Page() {
       {tab === 'pd' && <TabModelos cfg={CFG_MODELOS.pd} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'pf' && <TabModelos cfg={CFG_MODELOS.pf} d={data} respaldo={<T11 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'res' && <ResumenEjecutivo />}
-      {tab === 'indn' && <IndustriaNueva />}
       {tab === 'ford' && <FordPortfolio respaldo={<T12 d={data} />} />}
     </main>
 

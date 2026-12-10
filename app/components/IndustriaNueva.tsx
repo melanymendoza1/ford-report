@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { BarChart, ComposedChart, Bar, Line, LabelList, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ResponsiveContainer } from 'recharts'
 
-/* Propuesta de la pestaña Industria. La actual (Industria.tsx) sigue intacta hasta que Mel apruebe esta.
+/* Pestaña Industria.
    industria_mensual.json [provincia, categoría, combustible, marca, meses desde ene-2024]
    datos_suv / datos_pickups [provincia, marca, modelo, versión, segmento, franja, meses] → New Territory y los modelos que bajan */
 
@@ -147,21 +147,10 @@ function Hoja({ ind, suv, pu }) {
     : ahora.nv === null ? `En ${mes}${enDonde} Ford vendió ${num(ahora.na)} unidades`
     : `En ${mes}${enDonde} Ford vendió ${dec(Math.abs(ahora.nv), 0)}% ${ahora.nv < 0 ? 'menos' : 'más'} que hace un año, mientras el mercado vendió ${dec(Math.abs(ahora.mnv), 0)}% ${ahora.mnv >= 0 ? 'más' : 'menos'}`
   const subMes = `Ford: de ${num(ahora.nb)} a ${num(ahora.na)} unidades. De cada 100 vehículos vendidos en ${mes}, ${dec(ahora.nms, 2)} fueron Ford; un año antes eran ${dec(ahora.nmsAnt, 2)}.`
-  // Tres meses contra los mismos tres del año pasado: la tendencia, sin el ruido de un solo mes
-  const tri = suma(fordMes, ULT - 2, ULT + 1), triAnt = suma(fordMes, ANT - 2, ANT + 1), triPrev = suma(fordMes, ULT - 5, ULT - 2)
-  const triMkt = vari(suma(baseMes, ULT - 2, ULT + 1), suma(baseMes, ANT - 2, ANT + 1))
-  const mesesArriba = serie.filter(x => x.u26 > x.u25).length
   // Las barras quedan abajo y las líneas arriba, a cualquier escala
   const topeU = Math.max(...serie.flatMap(x => [x.u25, x.u26 || 0]), 1)
   const pasoU = topeU > 100 ? 100 : topeU > 20 ? 20 : 4
   const topeP = Math.ceil(Math.max(...serie.flatMap(x => [x.p25, x.p26 || 0]), 0.5) * 2) / 2
-  const corto = i => MES[i % 12].slice(0, 3)
-  const ahora3 = `${corto(M - 3)}–${corto(M - 1)}`, antes3 = `${corto(M - 6)}–${corto(M - 4)}`
-  const tendencia = [
-    ['Mes por mes contra 2025', `${mesesArriba} de ${M}`, mesesArriba > M / 2 ? C.up : C.dn, 'Meses en los que Ford vendió más que en ese mismo mes de 2025.'],
-    tri >= 20 && [`${may(ahora3)}: 2025 contra 2026`, `${num(triAnt)} → ${num(tri)}`, col(tri - triAnt), `${pct(vari(tri, triAnt), 0)} que en los mismos tres meses de 2025. El mercado cambió ${pct(triMkt, 0)}.`],
-    tri >= 20 && [`${may(antes3)} contra ${ahora3} 2026`, `${num(triPrev)} → ${num(tri)}`, col(tri - triPrev), `${pct(vari(tri, triPrev), 0)}. Frente a los tres meses anteriores, Ford ${tri < triPrev ? 'viene bajando' : tri > triPrev ? 'viene subiendo' : 'se mantiene'}.`],
-  ].filter(Boolean)
   const pico = serie.reduce((m, x, i) => (x.u26 > serie[m].u26 ? i : m), 0)
   const hayPico = serie[pico].u26 >= 20
 
@@ -173,18 +162,18 @@ function Hoja({ ind, suv, pu }) {
   const porCat = [...CATS.map(([k, l]) => ({ l, ...medir(base.filter(f => f[1] === k)) })), { l: 'Total', ...medir(base) }]
   const grafCat = porCat.slice(0, -1).map(x => ({ n: x.l, 'Mercado 2025': x.mb, 'Mercado 2026': x.ma, 'Ford 2026': x.a, v: pct(x.mv) }))
   const puntos = x => `${signo(x.ms - x.msAnt)}${dec(Math.abs(x.ms - x.msAnt), 2)} pts`
-  const filasComparar = (x, chicoX) => [
+  const filasComparar = (x, chicoX, cual) => [
     ['Ventas Ford', num(x.b), num(x.a), chicoX ? `${mas(x.a - x.b)} un.` : pct(x.v), x.a - x.b],
-    ['Ventas del mercado', num(x.mb), num(x.ma), pct(x.mv), x.mv],
+    [`Ventas ${cual}`, num(x.mb), num(x.ma), pct(x.mv), x.mv],
     ['Participación Ford', `${dec(x.msAnt, 2)}%`, `${dec(x.ms, 2)}%`, `${puntos(x)}${chicoX ? '' : relativo(x.msAnt, x.ms)}`, x.ms - x.msAnt],
     [`Ford en ${mes}`, num(x.nb), num(x.na), chicoX || x.nv === null || x.nb < 20 ? `${mas(x.na - x.nb)} un.` : pct(x.nv, 0), x.na - x.nb],
   ]
 
   const chico = x => x.b < 100
   const bloques = [
-    ['SUV', sel.s, [...filasComparar(sel.s, chico(sel.s)), ['Ford sin New Territory', num(sel.sinB), num(sel.sinA), chico(sel.s) || sel.vSin === null ? `${mas(sel.sinA - sel.sinB)} un.` : pct(sel.vSin, 0), sel.sinA - sel.sinB]],
+    ['SUV', sel.s, [...filasComparar(sel.s, chico(sel.s), 'SUVs'), ['Ford sin New Territory', num(sel.sinB), num(sel.sinA), chico(sel.s) || sel.vSin === null ? `${mas(sel.sinA - sel.sinB)} un.` : pct(sel.vSin, 0), sel.sinA - sel.sinB]],
       sel.vSin < 0 ? `Ford ${sel.s.a > sel.s.b ? 'vende más SUV' : 'se mueve en SUV'} gracias a New Territory. Sin ese modelo vendería ${num(sel.sinB - sel.sinA)} unidades menos que en 2025.` : 'El resto de SUV Ford, sin New Territory, también vende más que en 2025.'],
-    ['Pick Ups', sel.p, filasComparar(sel.p, chico(sel.p)),
+    ['Pick Ups', sel.p, filasComparar(sel.p, chico(sel.p), 'Pickups'),
       sel.brecha >= 1 ? `El mercado de pick ups ${crece(sel.p.mv)} y Ford no creció al mismo ritmo. Con la participación de 2025 habría vendido unas ${num(sel.conserva)} unidades: ${num(sel.brecha)} más que las ${num(sel.p.a)} que vendió.` : 'Ford conserva o mejora su participación en pick ups.'],
   ]
 
@@ -246,33 +235,31 @@ function Hoja({ ind, suv, pu }) {
     return [modelo && `${modelo.n} (${mas(modelo.a - modelo.b)})`, pk.a < pk.b && `Pick Ups (${mas(pk.a - pk.b)})`].filter(Boolean)
   })()
   const dependiente = aportan.find(x => x !== foco && !poca(x) && x.vSin < 0)
-  // ── 4. Fortalezas y alertas ──
-  const comb = k => { const l = ind.filas.filter(f => f[2] === k), [b, a] = anual(l.filter(esFord)), [mb, ma] = anual(l); return { a, b, ma, mb, ms: part(a, ma) } }
+  // ── 4. Dónde gana y dónde pierde (nacional) ──
+  const comb = k => { const l = ind.filas.filter(f => f[2] === k), [b, a] = anual(l.filter(esFord)), [, ma] = anual(l); return { a, b, ma } }
   const hib = comb('HIBRIDO'), gas = comb('GASOLINA'), ele = comb('ELECTRICO BEV')
-  const guayas = provs[1], chicas = provs.filter(x => x.b < 100 && x.a > x.b)
-  const flojas = provs.filter(x => x.b >= 100 && x.v < x.mv)
-  const u = v => num(v), pc = v => `${dec(v, 2)}%`
-  const suma26 = chicas.reduce((t, x) => t + x.a, 0), suma25 = chicas.reduce((t, x) => t + x.b, 0)
-  const pich = flojas.map(x => [x.l, x.msAnt, x.ms, pc, `Participación. Ford creció ${dec(x.v, 0)}% y su mercado ${dec(x.mv, 0)}%${x.nv < 0 && x.nb >= 20 ? `; en ${mes} cayó ${dec(-x.nv, 0)}%` : ''}.`])
-  const fortalezas = [
-    catNac.s.a > catNac.s.b && ['SUV con New Territory', catNac.s.b, catNac.s.a, u, `Ventas de SUV Ford: ${pct(catNac.s.v, 0)}.`],
-    hib.a > hib.b && ['Híbridos', hib.b, hib.a, u, `Ya son ${dec(part(hib.a, nac.a), 0)} de cada 100 Ford vendidos.`],
-    guayas.ms > guayas.msAnt && ['Guayas', guayas.msAnt, guayas.ms, pc, `Participación. Sube muy poco${guayas.vSin < 0 ? ' y depende de New Territory' : ''}.`],
-    chicas.length && [juntar(chicas.map(x => x.l)), suma25, suma26, u, 'Unidades Ford sumadas. Todavía son pocas ventas.'],
+  const [ntB, ntA] = territory('NAC')
+  const sinNT = vari(nac.a - ntA, nac.b - ntB)
+  const motorUnico = nac.a > nac.b && sinNT < 0
+  const foco4 = foco && provs.find(x => x.k === foco.k)
+  const alertas4 = [catNac.brecha >= 1 && 'Pick Ups', foco4 && foco4.l].filter(Boolean)
+  const tituloGana = `${motorUnico ? 'Un solo motor sostiene el crecimiento' : nac.a > nac.b ? 'Ford crece' : 'Ford no crece'}${alertas4.length ? `; ${juntar(alertas4)} ${alertas4.length > 1 ? 'concentran las alertas' : 'es la alerta'}` : ''}`
+  const subGana = motorUnico ? `New Territory impulsa a la vez SUV e híbridos. Sin ese modelo, el total de Ford cae ${dec(-sinNT, 0)}%${catNac.vSin < 0 ? ` y SUV cae ${dec(-catNac.vSin, 0)}%` : ''}.` : ''
+  const motor = [['Producto', 'New Territory', ntB, ntA], ['Categoría', 'SUV Ford', catNac.s.b, catNac.s.a], ['Combustible', 'Híbridos Ford', hib.b, hib.a]]
+  const positivas = [...provs].filter(x => x.k !== foco?.k && x.a > x.b).sort((x, y) => (y.a - y.b) - (x.a - x.b)).map(x => ({
+    l: x.l, d: x.a - x.b, fuerte: !poca(x),
+    notas: poca(x) ? [x.a >= 50 ? 'Base todavía pequeña' : 'Volumen reducido']
+      : [`Participación ${puntos(x)}`, `Sin New Territory ${pct(x.vSin, 0)}`],
+  }))
+  const prioridades = [
+    catNac.brecha >= 1 && ['Pick Ups', `Participación ${dec(catNac.p.msAnt, 2)}% → ${dec(catNac.p.ms, 2)}%`, `Faltan ${num(catNac.brecha)} unidades`, true],
+    foco4 && [foco4.l, `Participación ${dec(foco4.msAnt, 2)}% → ${dec(foco4.ms, 2)}%`, foco4.nb >= 20 && foco4.nv < 0 ? `${may(mes)} ${pct(foco4.nv, 0)}` : `Crece ${dec(foco4.v, 0)}%, mercado ${dec(foco4.mv, 0)}%`, true],
+    gas.a < gas.b && ['Gasolina', `${num(gas.b)} → ${num(gas.a)}`, `${mas(gas.a - gas.b)} unidades`, true],
+    ele.ma > 0 && ele.a === 0 && ['Eléctricos', `Ford ${num(ele.b)} → 0`, `Mercado ${num(ele.ma)}`, false],
   ].filter(Boolean)
-  const alertas = [
-    catNac.vSin < 0 && ['SUV sin New Territory', catNac.sinB, catNac.sinA, u, `Los demás SUV de Ford venden ${dec(-catNac.vSin, 0)}% menos.`],
-    catNac.brecha >= 1 && ['Pick Ups', catNac.p.msAnt, catNac.p.ms, pc, `Participación. Faltan ${num(catNac.brecha)} unidades para conservar la de 2025.`],
-    ...pich,
-    gas.a < gas.b && ['Gasolina', gas.b, gas.a, u, `Ford vende menos, aunque ese mercado creció ${dec(vari(gas.ma, gas.mb), 0)}%.`],
-    !ele.a && ele.ma && ['Eléctricos', anual(ind.filas.filter(f => f[2] === 'ELECTRICO BEV' && esFord(f)))[0], 0, u, `Ford no vende, en un mercado que ya tiene ${num(ele.ma)} unidades.`],
-  ].filter(Boolean)
-  const resumen = [
-    `Ford ${nac.v < nac.mv ? 'crece, pero menos que el mercado' : 'crece más que el mercado'}.`,
-    catNac.vSin < 0 && 'New Territory sostiene el resultado.',
-    catNac.brecha >= 1 && `Pick Ups${flojas.length ? ` y ${juntar(flojas.map(x => x.l))}` : ''} son las principales alertas.`,
-    nac.nv < 0 && `${may(mes)} muestra que la desaceleración continúa.`,
-  ].filter(Boolean).join(' ')
+  const recuperar = alertas4.length ? juntar(alertas4) : ''
+  const cierre = motorUnico ? `Ford crece, pero el resultado depende de un solo motor.${recuperar ? ` La prioridad es recuperar ${recuperar} sin perder el impulso de New Territory.` : ''}`
+    : `Ford ${nac.v < nac.mv ? 'crece menos que el mercado' : 'crece más que el mercado'}.${recuperar ? ` La prioridad es recuperar ${recuperar}.` : ''}`
 
   // ── 5. Detalle ──
   const ambitos = Object.keys(NOMBRE)
@@ -287,8 +274,6 @@ function Hoja({ ind, suv, pu }) {
     : <text x={x + width / 2} y={y - 5} textAnchor="middle" fontSize={11} fontWeight={index === M - 1 || (index === pico && hayPico) ? 800 : 500} fill={index === M - 1 ? C.dn : C.txt}>{index === pico && hayPico ? '★' : ''}{num(serie[index].u26)}</text>)
 
   return <div>
-    <div style={{ fontSize: 12, color: '#92400E', background: '#FFFBEB', border: '1px solid #FCD34D', borderRadius: 10, padding: '9px 12px', marginBottom: 14 }}>Propuesta para revisar. La pestaña Industria actual sigue igual.</div>
-
     <div style={{ background: `linear-gradient(135deg,${C.night},#0F2B5E)`, borderRadius: 16, padding: '26px 28px' }}>
       <div style={{ fontSize: 11, color: C.sky, letterSpacing: 1.5, textTransform: 'uppercase' }}>Industria · Nacional · YTD 2026 vs 2025</div>
       <h1 style={{ fontSize: 26, color: C.w, margin: '6px 0 6px', lineHeight: 1.3 }}>{titular}</h1>
@@ -324,13 +309,6 @@ function Hoja({ ind, suv, pu }) {
           <Line yAxisId="p" dataKey="p26" name="Participación 2026" stroke={C.amb} strokeWidth={3} dot={{ r: 3 }} isAnimationActive={false} />
         </ComposedChart>
       </ResponsiveContainer>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 12, marginTop: 14 }}>
-        {tendencia.map(([t, dato, c, texto]) => <div key={t} style={{ background: C.bg, borderRadius: 12, padding: '12px 16px' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: C.mut, textTransform: 'uppercase' }}>{t}</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: c, margin: '4px 0' }}>{dato}</div>
-          <div style={{ fontSize: 12, color: C.sub, lineHeight: 1.5 }}>{texto}</div>
-        </div>)}
-      </div>
       {hayPico && <div style={{ fontSize: 12, color: C.sub, marginTop: 8 }}>★ {may(MES[pico])} registra el máximo del año{enDonde}: {num(serie[pico].u26)} unidades. La fuente permite identificar el pico, pero no su causa.</div>}
     </div>
 
@@ -357,7 +335,7 @@ function Hoja({ ind, suv, pu }) {
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(430px,1fr))', gap: 16 }}>
       {bloques.map(([l, x, lineas, significa]) => <div key={l} style={{ ...caja, borderTop: `5px solid ${x.ms >= x.msAnt ? C.up : C.dn}`, marginBottom: 0 }}>
-        <div style={{ fontSize: 17, fontWeight: 800, color: C.txt, marginBottom: 8 }}>{l}</div>
+        <div style={{ fontSize: 17, fontWeight: 800, color: C.txt, marginBottom: 8 }}>{l} <span style={{ fontSize: 12, fontWeight: 600, color: C.mut, marginLeft: 6 }}>2025 - 2026 YTD</span></div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(120px,1fr))', gap: 8, marginBottom: 14 }}>
           {modelosDe(l).map(m => <div key={m.n} style={{ border: `1px solid ${C.brd}`, borderRadius: 12, padding: '8px 6px', textAlign: 'center' }}>
             <img src={`/images/${m.img}.png`} alt={m.n} style={{ height: 52, width: '100%', objectFit: 'contain' }} />
@@ -386,7 +364,7 @@ function Hoja({ ind, suv, pu }) {
               <div style={{ width: `${Math.max(2, (Math.max(0, d) / topeAporte) * 85)}%`, height: 30, background: C.navy, borderRadius: 5 }} />
               <b style={{ fontSize: 14, color: C.navy }}>{mas(d)}</b>
             </div>
-            <div style={{ fontSize: 11, color: C.sub, background: C.bg, borderRadius: 8, padding: '5px 6px', textAlign: 'center' }}>{crecimientoFord > 0 ? <><b style={{ fontSize: 13, color: C.txt }}>{dec(part(d, crecimientoFord), 0)}%</b> del crecimiento</> : '—'}</div>
+            <div style={{ fontSize: 11, color: C.sub, background: C.bg, borderRadius: 8, padding: '5px 6px', textAlign: 'center' }}>{crecimientoFord > 0 ? <><b style={{ fontSize: 13, color: C.txt }}>{dec(part(d, crecimientoFord), 0)}%</b> del crecimiento</> : '—'}<div style={{ fontSize: 10, color: C.mut, marginTop: 3, borderTop: `1px solid ${C.brd}`, paddingTop: 3 }}>mercado {pct(x.mv, 0)}</div></div>
           </div>
         })}
       </div>
@@ -436,22 +414,41 @@ function Hoja({ ind, suv, pu }) {
       <b>Qué hacer:</b> atender primero {foco.l}.{restan.length ? ` En el año, lo que más resta sin New Territory es ${juntar(restan)}.` : ''}{dependiente ? ` En ${dependiente.l}, el reto es depender menos de New Territory.` : ''}
     </div>}
 
-    <Titulo n="4 · Dónde gana y dónde pierde Ford · Nacional" titulo="Qué está funcionando y qué hay que atender" />
-    {[['▲ Funcionando', fortalezas, '#047857', '#10B981'], ['▼ Por atender', alertas, '#B91C1C', '#EF4444']].map(([t, xs, c, barra]) => <div key={t} style={{ marginBottom: 18 }}>
-      <div style={{ color: c, fontSize: 14, fontWeight: 800, marginBottom: 10 }}>{t}</div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))', gap: 12 }}>
-        {xs.map(([tema, antes, ahora_, formato, porque]) => <div key={tema} style={{ background: C.w, border: `1px solid ${C.brd}`, borderTop: `4px solid ${barra}`, borderRadius: 14, padding: '14px 16px' }}>
-          <div style={{ fontSize: 13, fontWeight: 800, color: C.txt, marginBottom: 10 }}>{tema}</div>
-          {[['2025', antes, '#CBD5E1'], ['2026', ahora_, barra]].map(([anio, v, color_]) => <div key={anio} style={{ display: 'grid', gridTemplateColumns: '32px 1fr 52px', gap: 8, alignItems: 'center', marginBottom: 5 }}>
-            <span style={{ fontSize: 11, color: C.mut }}>{anio}</span>
-            <div style={{ background: C.bg, borderRadius: 4, height: 12 }}><div style={{ width: `${(v / (Math.max(antes, ahora_) || 1)) * 100}%`, height: 12, background: color_, borderRadius: 4 }} /></div>
-            <b style={{ fontSize: 13, textAlign: 'right', color: C.txt }}>{formato(v)}</b>
-          </div>)}
-          <div style={{ fontSize: 12, color: C.sub, lineHeight: 1.5, marginTop: 8 }}>{porque}</div>
+    <Titulo n="4 · Dónde gana y dónde pierde Ford · Nacional" titulo={tituloGana} sub={subGana} />
+    <div style={{ ...caja, borderTop: `4px solid ${C.navy}` }}>
+      <div style={{ fontSize: 17, fontWeight: 800, color: C.txt }}>Motor principal · New Territory</div>
+      <div style={{ fontSize: 12, color: C.mut, marginBottom: 14 }}>Tres formas de ver las mismas ventas: no se suman entre sí.</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 12, textAlign: 'center' }}>
+        {motor.map(([tipo, nombre, antes, hoy]) => <div key={tipo}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: C.navy, background: '#E3EEFB', borderRadius: 6, padding: '3px 10px' }}>{tipo}</span>
+          <div style={{ fontSize: 14, fontWeight: 800, color: C.txt, marginTop: 8 }}>{nombre}</div>
+          <div style={{ fontSize: 36, fontWeight: 800, color: '#1D5FD0', lineHeight: 1.2 }}>{mas(hoy - antes)}</div>
+          <div style={{ fontSize: 13, color: C.sub }}>{num(antes)} → {num(hoy)}</div>
         </div>)}
       </div>
-    </div>)}
-    <div style={{ background: C.navy, color: C.w, borderRadius: 14, padding: '16px 20px', marginTop: 16, fontSize: 15, lineHeight: 1.5 }}>{resumen}</div>
+      {sinNT < 0 && <div style={{ marginTop: 14, background: '#FEE2E2', color: '#B91C1C', borderRadius: 10, padding: '10px 16px', fontSize: 14, fontWeight: 800 }}>⚠ Sin New Territory: total Ford {pct(sinNT, 0)}{catNac.vSin < 0 ? ` · SUV ${pct(catNac.vSin, 0)}` : ''}</div>}
+    </div>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(430px,1fr))', gap: 16 }}>
+      <div style={{ ...caja, borderTop: `4px solid ${C.amb}`, marginBottom: 0 }}>
+        <div style={{ fontSize: 17, fontWeight: 800, color: C.txt, marginBottom: 12 }}>Señales positivas, con cautela</div>
+        {positivas.map(x => <div key={x.l} style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', background: x.fuerte ? '#FFFBEB' : C.bg, borderRadius: 8, padding: '10px 14px', marginBottom: 8, fontSize: 13, color: C.sub }}>
+          <b style={{ color: C.txt, minWidth: 64 }}>{x.l}</b>
+          <b style={{ color: x.fuerte ? C.amb : C.navy, fontSize: 16, minWidth: 66 }}>{mas(x.d)} un.</b>
+          {x.notas.map(n => <span key={n} style={{ borderLeft: `1px solid ${C.brd}`, paddingLeft: 12 }}>{n}</span>)}
+        </div>)}
+      </div>
+      <div style={{ ...caja, borderTop: `4px solid ${C.dn}`, marginBottom: 0 }}>
+        <div style={{ fontSize: 17, fontWeight: 800, color: C.txt, marginBottom: 12 }}>Prioridades de gestión</div>
+        {prioridades.map(([tema, dato, alerta, rojo], i) => <div key={tema} style={{ display: 'grid', gridTemplateColumns: '28px 90px 1fr auto', gap: 10, alignItems: 'center', padding: '10px 0', borderBottom: `1px solid ${C.brd}`, fontSize: 13 }}>
+          <span style={{ background: C.dn, color: C.w, borderRadius: 6, width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>{i + 1}</span>
+          <b style={{ color: C.txt }}>{tema}</b>
+          <span style={{ color: C.sub }}>{dato}</span>
+          <b style={{ color: rojo ? C.dn : C.sub, textAlign: 'right' }}>{alerta}</b>
+        </div>)}
+        {catNac.brecha >= 1 && <div style={{ fontSize: 11, color: C.mut, marginTop: 8 }}>Faltan: unidades de pick up que se habrían vendido conservando la participación de 2025.</div>}
+      </div>
+    </div>
+    <div style={{ background: C.navy, color: C.w, borderRadius: 14, padding: '16px 20px', marginTop: 16, fontSize: 15, lineHeight: 1.5 }}>{cierre}</div>
 
     <Titulo n="5 · Detalle" titulo="Tablas para revisar" />
     <Plegable titulo="Provincias · acumulado del año">
