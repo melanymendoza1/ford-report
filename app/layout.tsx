@@ -13,19 +13,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style>{`
           @font-face {
             font-family: 'FordF1';
-            src: url('/fonts/FordF1TC-Regular.otf') format('opentype');
+            src: url('/fonts/FordF1TC-Regular.woff2') format('woff2');
             font-weight: 400;
             font-display: swap;
           }
           @font-face {
             font-family: 'FordF1';
-            src: url('/fonts/FordF1TC-Medium.otf') format('opentype');
+            src: url('/fonts/FordF1TC-Medium.woff2') format('woff2');
             font-weight: 500;
             font-display: swap;
           }
           @font-face {
             font-family: 'FordF1';
-            src: url('/fonts/FordF1TC-Bold.otf') format('opentype');
+            src: url('/fonts/FordF1TC-Bold.woff2') format('woff2');
             font-weight: 700;
             font-display: swap;
           }
