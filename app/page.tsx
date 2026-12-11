@@ -5,7 +5,7 @@ import { ReportData } from './types'
 import { N, getBrandColor, shortName } from './utils'
 import PuSegmentosNuevo from './components/PuSegmentosNuevo'
 import FordPortfolioNuevo from './components/FordPortfolioNuevo'
-import ResumenEjecutivo from './components/ResumenEjecutivo'
+import ResumenEjecutivoNuevo from './components/ResumenEjecutivoNuevo'
 import IndustriaNueva from './components/IndustriaNueva'
 import CombustiblesNuevo from './components/CombustiblesNuevo'
 import SuvSegmentosNuevo from './components/SuvSegmentosNuevo'
@@ -506,7 +506,7 @@ export default function Page() {
       {tab === 'pdtm' && <TabModelosNuevo cfg={CFG_MODELOS.pdtm} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'pd' && <TabModelosNuevo cfg={CFG_MODELOS.pd} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'pf' && <TabModelosNuevo cfg={CFG_MODELOS.pf} d={data} respaldo={<T11 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
-      {tab === 'res' && <ResumenEjecutivo />}
+      {tab === 'res' && <ResumenEjecutivoNuevo />}
       {tab === 'ford' && <FordPortfolioNuevo respaldo={<T12 d={data} />} />}
     </main>
 
