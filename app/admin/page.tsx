@@ -4,7 +4,9 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 
 const REPO = 'melanymendoza1/ford-report'
 const FILE = 'public/report_data.json'
-const PASSWORD = 'orgu2026'
+// Solo se guarda la huella (SHA-256) de la contraseña, no la contraseña
+const PASSWORD_HASH = '5f626aaab4a581a4b532003d1a269fe84b42f45c5811ed309f8a740b1dad8865'
+const huella = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map(x => x.toString(16).padStart(2, '0')).join('')
 const C = { night: '#081534', navy: '#133A7C', steel: '#2A6BAC', sky: '#47A8E5', bg: '#F0F4F8', w: '#fff', brd: '#E2E8F0', red: '#DC2626', green: '#059669', yellow: '#F59E0B', dark: '#0F172A', mut: '#94A3B8' }
 
 const SEG_LABELS: Record<string, string> = {
@@ -383,7 +385,7 @@ export default function AdminPage() {
   }
 
   const login = async () => {
-    if (pw !== PASSWORD) { setLoginMsg('Contraseña incorrecta'); return }
+    if ((await huella(pw)) !== PASSWORD_HASH) { setLoginMsg('Contraseña incorrecta'); return }
     if (!token) { setLoginMsg('Ingresa el GitHub token'); return }
     localStorage.setItem('ghtoken', token)
     setLoginMsg('Conectando...')
