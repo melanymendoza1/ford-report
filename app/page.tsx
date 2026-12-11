@@ -503,9 +503,9 @@ export default function Page() {
       {tab === 's100' && <Sub100 data={data} nuevo />}
       {tab === 's80' && <TabModelosNuevo cfg={CFG_MODELOS.s80} d={data} respaldo={<T8 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'pcat' && <PuSegmentos respaldo={<T9 d={data} />} />}
-      {tab === 'pdtm' && <TabModelos cfg={CFG_MODELOS.pdtm} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
-      {tab === 'pd' && <TabModelos cfg={CFG_MODELOS.pd} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
-      {tab === 'pf' && <TabModelos cfg={CFG_MODELOS.pf} d={data} respaldo={<T11 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 'pdtm' && <TabModelosNuevo cfg={CFG_MODELOS.pdtm} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 'pd' && <TabModelosNuevo cfg={CFG_MODELOS.pd} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 'pf' && <TabModelosNuevo cfg={CFG_MODELOS.pf} d={data} respaldo={<T11 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'res' && <ResumenEjecutivo />}
       {tab === 'ford' && <FordPortfolio respaldo={<T12 d={data} />} />}
     </main>

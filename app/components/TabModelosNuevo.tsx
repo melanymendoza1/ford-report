@@ -123,13 +123,15 @@ function HojaGen({ cfg, datos, precios, deci, BBC, brandColor, shortName, Hd, Ca
   const YTD24 = rango(0, M)
 
   // Orden de columnas de analisis.tsx: [provincia, versión, modelo, marca, meses, franja]
-  const todasTodo = datos.filas
+  // Full Size: de Ford solo cuentan F-150 XLT, Lariat y Platinum (sin F-350 ni F-450)
+  const filasOk = datos.filas.filter(f => !(cfg.id === 'pfull' && f[1] === 'FORD' && /F-?(350|450)/i.test(f[3])))
+  const todasTodo = filasOk
     .filter(f => ['entra', 'ref'].includes(deci[`${f[1]}|${f[3]}`]))
     .map(f => [f[0], UNIR[f[3]] || f[3], f[2], f[1], f[6], f[5], deci[`${f[1]}|${f[3]}`]])
   const todas = grupo === 'comp' ? todasTodo.filter(f => !esRef(f)) : todasTodo
   const refer = todasTodo.filter(esRef)
   // Arriba (De un vistazo) cuenta todo el mercado del segmento, entra, referencia o no entra (lo sin decidir es de otro rango); del BBC hacia abajo solo lo que compite
-  const mercadoTodo = datos.filas.filter(f => enIndustria(f, industria?.[cfg.id], catalogo)).map(f => [f[0], UNIR[f[3]] || f[3], f[2], f[1], f[6], f[5], deci[`${f[1]}|${f[3]}`]])
+  const mercadoTodo = filasOk.filter(f => enIndustria(f, industria?.[cfg.id], catalogo)).map(f => [f[0], UNIR[f[3]] || f[3], f[2], f[1], f[6], f[5], deci[`${f[1]}|${f[3]}`]])
   const mercadoDe = z => mercadoTodo.filter(f => enZona(f, z))
   const de = z => todas.filter(f => enZona(f, z))
   const precioDe = (marcaV, version) => precios.find(p => p.marca === marcaV && p.version === version)
@@ -160,12 +162,22 @@ function HojaGen({ cfg, datos, precios, deci, BBC, brandColor, shortName, Hd, Ca
   })()
 
   // Bronco: sus versiones son el mismo vehículo con distinto nombre; se muestran como uno solo
-  const vnom = (marcaV, ver) => (cfg.id === 's100br' && marcaV === 'FORD' ? 'BRONCO BADLANDS' : ver)
+  const esPU = ['pdtm', 'pdta', 'pfull'].includes(cfg.id)
+  // Pick ups Ford: las versiones con el mismo nombre comercial se juntan (XLT, Lariat, Raptor…)
+  const etiquetaPU = ver => {
+    const v = ver.toUpperCase(), m = /RANGER/.test(v) ? 'Ranger' : /F-?150/.test(v) ? 'F-150' : /F-?350/.test(v) ? 'F-350' : /F-?450/.test(v) ? 'F-450' : null
+    if (!m) return ver
+    if (m === 'F-350') return 'F-350'
+    if (m === 'F-450') return /AMBULANCIA/.test(v) ? 'F-450 Ambulancia' : 'F-450'
+    const t = /RAPTOR/.test(v) ? 'Raptor' : /WILDTRAK/.test(v) ? 'Wildtrak' : /LARIAT/.test(v) ? 'Lariat' : /PLATINUM/.test(v) ? 'Platinum' : /LIMITED/.test(v) ? 'Limited' : /XLT/.test(v) ? 'XLT' : /\bXL\b/.test(v) ? 'XL' : ''
+    return `${m} ${t}`.trim()
+  }
+  const vnom = (marcaV, ver) => (cfg.id === 's100br' && marcaV === 'FORD' ? 'BRONCO BADLANDS' : esPU && marcaV === 'FORD' ? etiquetaPU(ver) : cfg.id === 'pfull' && marcaV === 'CHEVROLET' && /SILVERADO/.test(ver) && /5\.3/.test(ver) ? 'SILVERADO 5.3' : ver)
   // Versiones de Ford: cada una con su precio, sus unidades y su variación
   const fordVers = (() => {
     const g = {}
     de('NACIONAL').filter(esEscape).forEach(f => { const k = vnom('FORD', f[1]); const x = (g[k] = g[k] || { n: k, a: 0, b: 0, ps: [] }); x.a += suma([f], YTD26); x.b += suma([f], YTD25); const pr = precioDe('FORD', f[1])?.precio; if (pr) x.ps.push(pr) })
-    return Object.values(g).filter(x => x.a > 0).map(x => ({ ...x, nombre: /ACTIVE/.test(x.n) ? 'Active' : /PLATINUM/.test(x.n) ? 'Platinum' : /ST.?LINE/.test(x.n) ? 'ST Line' : /BADLANDS/.test(x.n) ? 'Badlands' : corto(x.n).replace(/^(BRONCO|EXPEDITION|EXPLORER|EVEREST)\s*/, ''), precio: x.ps.length ? Math.min(...x.ps) : precioDe('FORD', x.n)?.precio })).sort((x, y) => (x.precio || 0) - (y.precio || 0))
+    return Object.values(g).filter(x => x.a > 0).map(x => ({ ...x, nombre: esPU ? x.n : /ACTIVE/.test(x.n) ? 'Active' : /PLATINUM/.test(x.n) ? 'Platinum' : /ST.?LINE/.test(x.n) ? 'ST Line' : /BADLANDS/.test(x.n) ? 'Badlands' : corto(x.n).replace(/^(BRONCO|EXPEDITION|EXPLORER|EVEREST)\s*/, ''), precio: x.ps.length ? Math.min(...x.ps) : precioDe('FORD', x.n)?.precio })).sort((x, y) => (x.precio || 0) - (y.precio || 0))
   })()
 
   // ── 2. De un vistazo ──
@@ -327,9 +339,9 @@ function HojaGen({ cfg, datos, precios, deci, BBC, brandColor, shortName, Hd, Ca
   return <div>
     <Hd tag={cfg.tag} title={cfg.titulo} />
     <Card s={{ display: 'flex', alignItems: 'center', gap: 20, padding: '20px 28px', marginBottom: 8 }}>
-      {fordModelos[0]?.foto && <img src={`/images/${fordModelos[0].foto}.png`} alt={fordModelos[0].n} style={{ height: 90, objectFit: 'contain', flexShrink: 0 }} />}
+      {(cfg.id === 'pfull' || fordModelos[0]?.foto) && <img src={`/images/${cfg.id === 'pfull' ? 'f150full' : fordModelos[0].foto}.png`} alt={fordModelos[0].n} style={{ height: cfg.id === 'pfull' ? 130 : 90, objectFit: 'contain', flexShrink: 0 }} />}
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 18, fontWeight: 700, color: C.txt }}>{({ h40: 'Escape ST Line', s5070: 'Everest', s70100: 'Explorer', s100br: 'Bronco Badlands', s100ex: 'Expedition' }[cfg.id]) || fordModelos.map(x => x.n).join(' · ') || `Ford en ${cfg.nombre}`}</div>
+        <div style={{ fontSize: 18, fontWeight: 700, color: C.txt }}>{({ h40: 'Escape ST Line', s5070: 'Everest', s70100: 'Explorer', s100br: 'Bronco Badlands', s100ex: 'Expedition Platinum', pdtm: 'Ranger XL', pdta: 'Ranger XLT', pfull: 'Ford F-150' }[cfg.id]) || fordModelos.map(x => x.n).join(' · ') || `Ford en ${cfg.nombre}`}</div>
         <div style={{ fontSize: 13, color: '#3B82F6', fontWeight: 600 }}>{fordVers.length > 1 ? 'Versiones' : fordModelos[0]?.precio ? `$${num(fordModelos[0].precio)}` : ''}{cfg.id === 'h40' ? ' · Híbrido' : ''}</div>
       </div>
       {fordVers.length > 1 && <div style={{ display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -337,7 +349,7 @@ function HojaGen({ cfg, datos, precios, deci, BBC, brandColor, shortName, Hd, Ca
           <div style={{ fontSize: 11, color: C.sub, fontWeight: 700 }}>{v.nombre}</div>
           <div style={{ fontSize: 12, color: '#3B82F6', fontWeight: 600 }}>{v.precio ? `desde $${num(v.precio)}` : 'sin precio'}</div>
           <div style={{ fontSize: 24, fontWeight: 700, color: C.navy, lineHeight: 1.1 }}>{num(v.a)}</div>
-          {v.b > 0 && <div style={{ marginTop: 4 }}><Dl a={v.a} b={v.b} /></div>}
+          {v.b >= 5 && <div style={{ marginTop: 4 }}><Dl a={v.a} b={v.b} /></div>}
         </div>)}
       </div>}
       <div style={{ textAlign: 'right', flexShrink: 0, ...(fordVers.length > 1 ? { borderLeft: `1px solid ${C.brd}`, paddingLeft: 24 } : {}) }}>
