@@ -3,12 +3,12 @@
 import { useState, useEffect, useMemo } from 'react'
 import { ReportData } from './types'
 import { N, getBrandColor, shortName } from './utils'
-import SuvSegmentos from './components/SuvSegmentos'
 import PuSegmentos from './components/PuSegmentos'
 import FordPortfolio from './components/FordPortfolio'
 import ResumenEjecutivo from './components/ResumenEjecutivo'
 import IndustriaNueva from './components/IndustriaNueva'
 import CombustiblesNuevo from './components/CombustiblesNuevo'
+import SuvSegmentosNuevo from './components/SuvSegmentosNuevo'
 import Gas2540 from './components/Gas2540'
 import Hev2540 from './components/Hev2540'
 import TabModelos from './components/TabModelos'
@@ -493,7 +493,7 @@ export default function Page() {
     <main style={{ maxWidth: 1360, margin: '0 auto', padding: '28px 32px 80px' }}>
       {tab === 'ind' && <IndustriaNueva />}
       {tab === 'comb' && <CombustiblesNuevo />}
-      {tab === 'seg' && <SuvSegmentos respaldo={<T3 d={data} />} />}
+      {tab === 'seg' && <SuvSegmentosNuevo />}
       {tab === 'g25' && <Gas2540 d={data} respaldo={<T4 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'h25' && <Hev2540 d={data} respaldo={<T5 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'h40' && <TabModelos cfg={CFG_MODELOS.h40} d={data} respaldo={<T6 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
