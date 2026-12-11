@@ -4,9 +4,6 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 
 const REPO = 'melanymendoza1/ford-report'
 const FILE = 'public/report_data.json'
-// Solo se guarda la huella (SHA-256) de la contraseña, no la contraseña
-const PASSWORD_HASH = '5f626aaab4a581a4b532003d1a269fe84b42f45c5811ed309f8a740b1dad8865'
-const huella = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map(x => x.toString(16).padStart(2, '0')).join('')
 const C = { night: '#081534', navy: '#133A7C', steel: '#2A6BAC', sky: '#47A8E5', bg: '#F0F4F8', w: '#fff', brd: '#E2E8F0', red: '#DC2626', green: '#059669', yellow: '#F59E0B', dark: '#0F172A', mut: '#94A3B8' }
 
 const SEG_LABELS: Record<string, string> = {
@@ -385,7 +382,6 @@ export default function AdminPage() {
   }
 
   const login = async () => {
-    if ((await huella(pw)) !== PASSWORD_HASH) { setLoginMsg('Contraseña incorrecta'); return }
     if (!token) { setLoginMsg('Ingresa el GitHub token'); return }
     localStorage.setItem('ghtoken', token)
     setLoginMsg('Conectando...')
@@ -450,7 +446,7 @@ export default function AdminPage() {
           <div style={{ fontSize: 14, color: '#64748B', marginTop: 4 }}>Orgu Ford · Market Report Editor</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {[['Contraseña', pw, setPw, 'password', '••••••••'], ['GitHub Token', token, setToken, 'password', 'ghp_...']].map(([lbl, val, set, type, ph]) => (
+          {[['GitHub Token', token, setToken, 'password', 'ghp_...']].map(([lbl, val, set, type, ph]) => (
             <div key={lbl as string}>
               <label style={{ fontSize: 11, fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: 1, display: 'block', marginBottom: 6 }}>{lbl as string}</label>
               <input type={type as string} value={val as string} onChange={e => (set as any)(e.target.value)} onKeyDown={e => e.key === 'Enter' && login()}
