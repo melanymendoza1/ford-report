@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { ReportData } from './types'
 import { N, getBrandColor, shortName } from './utils'
 import PuSegmentosNuevo from './components/PuSegmentosNuevo'
-import FordPortfolio from './components/FordPortfolio'
+import FordPortfolioNuevo from './components/FordPortfolioNuevo'
 import ResumenEjecutivo from './components/ResumenEjecutivo'
 import IndustriaNueva from './components/IndustriaNueva'
 import CombustiblesNuevo from './components/CombustiblesNuevo'
@@ -85,7 +85,7 @@ const TABS = [
   { id: 'g25', l: 'Gas 25-40K' }, { id: 'h25', l: 'HEV 30-40K' }, { id: 'h40', l: 'HEV 40-50K' },
   { id: 's55', l: 'SUV 50-70K' }, { id: 's80', l: 'SUV 70-100K' }, { id: 's100', l: 'SUV 100-140K' },
   { id: 'pcat', l: 'PU Segmentos' }, { id: 'pdtm', l: 'PU Diesel TM' }, { id: 'pd', l: 'PU Diesel TA' }, { id: 'pf', l: 'PU Full Size' },
-  { id: 'ford', l: 'Ford Portfolio' },
+  { id: 'ford', l: 'Ford Portfolio' }, 
 ]
 
 /* ═══ UI PRIMITIVES ═══ */
@@ -507,7 +507,7 @@ export default function Page() {
       {tab === 'pd' && <TabModelosNuevo cfg={CFG_MODELOS.pd} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'pf' && <TabModelosNuevo cfg={CFG_MODELOS.pf} d={data} respaldo={<T11 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'res' && <ResumenEjecutivo />}
-      {tab === 'ford' && <FordPortfolio respaldo={<T12 d={data} />} />}
+      {tab === 'ford' && <FordPortfolioNuevo respaldo={<T12 d={data} />} />}
     </main>
 
     <footer style={{ borderTop: `1px solid ${C.brd}`, padding: '20px 32px', textAlign: 'center', background: C.w }}>
