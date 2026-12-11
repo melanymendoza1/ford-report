@@ -31,7 +31,8 @@ const SUVS = [
 ]
 const PUS = [
   ['Ranger XL', 'Diésel manual', '/images/rangerxl.png', v => v.startsWith('RANGER') && v.includes('DIESEL') && / TM /.test(v + ' '), 'pdtm'],
-  ['Ranger XLT', 'Diésel automática', '/images/rangerxlt.png', v => v.startsWith('RANGER') && v.includes('DIESEL') && / TA /.test(v + ' '), 'pdta'],
+  ['Ranger XLT', 'Diésel automática', '/images/rangerxlt.png', v => v.startsWith('RANGER') && v.includes('DIESEL') && / TA /.test(v + ' ') && !v.includes('LIMITED'), 'pdta'],
+  ['Ranger Limited', 'Diésel automática', '/images/rangerxlt.png', v => v.startsWith('RANGER') && v.includes('DIESEL') && / TA /.test(v + ' ') && v.includes('LIMITED'), 'pdta'],
   ['Ranger Raptor', 'Gasolina', '/images/rangerraptor_verde.png', v => v.startsWith('RANGER RAPTOR'), null],
   ['F-150 XLT', 'Híbrida y gasolina', '/images/f150xlt.png', v => /^F-?150/.test(v) && v.includes('XLT'), 'pfull'],
   ['F-150 Lariat', 'Híbrida', '/images/f150lariat.png', v => /^F-?150/.test(v) && v.includes('LARIAT'), 'pfull'],
