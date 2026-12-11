@@ -22,7 +22,8 @@ const SUVS = [
   ['Escape gasolina', 'Titanium y demás', '/images/escape15.png', v => v.startsWith('ESCAPE') && !/HYBRID|HEV/.test(v)],
   ['Escape híbrida', 'ST Line y demás', '/images/escapestline.png', v => v.startsWith('ESCAPE') && /HYBRID|HEV/.test(v)],
   ['Everest', 'Active y Titanium', '/images/everest.png', v => v.startsWith('EVEREST')],
-  ['Explorer Active', 'Active y demás', '/images/exploreractive.png', v => v.startsWith('EXPLORER') && !v.includes('PLATINUM')],
+  // Active = las versiones que Mel marcó "entra" en SUV 70-100K (mismo conteo que esa pestaña); sin esa lista, todas menos Platinum
+  ['Explorer Active', 'Active', '/images/exploreractive.png', (v, decis) => v.startsWith('EXPLORER') && !v.includes('PLATINUM') && (!decis?.s70100 || decis.s70100[`FORD|${v}`] === 'entra')],
   ['Explorer Platinum', 'Platinum', '/images/explorerplatinum.png', v => v.startsWith('EXPLORER') && v.includes('PLATINUM')],
   ['Bronco', 'Incluye Bronco Sport', '/images/bronco.png', v => v.startsWith('BRONCO')],
   ['Expedition', 'Platinum y Limited', '/images/expeditionplatinum.png', v => v.includes('EXPEDITION')],
@@ -44,14 +45,15 @@ export default function FordPortfolio({ respaldo }) {
   const [d, setD] = useState(undefined)
   useEffect(() => {
     const u = n => fetch(`/${n}?v=${Date.now()}`).then(r => { if (!r.ok) throw new Error(n); return r.json() })
-    Promise.all(['industria_mensual.json', 'datos_suv.json', 'datos_pickups.json', 'precios_lista.json'].map(u))
-      .then(([ind, suv, pu, precios]) => setD({ ind, suv, pu, precios })).catch(() => setD(null))
+    const decisiones = fetch(`/decisiones.json?v=${Date.now()}`).then(r => (r.ok ? r.json() : {})).catch(() => ({}))
+    Promise.all([...['industria_mensual.json', 'datos_suv.json', 'datos_pickups.json', 'precios_lista.json'].map(u), decisiones])
+      .then(([ind, suv, pu, precios, decis]) => setD({ ind, suv, pu, precios, decis })).catch(() => setD(null))
   }, [])
   if (d === undefined) return <div style={{ color: C.mut, fontSize: 13 }}>Cargando…</div>
   return d ? <Hoja {...d} /> : respaldo
 }
 
-function Hoja({ ind, suv, pu, precios }) {
+function Hoja({ ind, suv, pu, precios, decis }) {
   const M = ind.mes
   // meses: 12 de 2024, 12 de 2025 y M de 2026
   const suma = (l, i, desde, hasta) => l.reduce((t, f) => t + f[i].slice(desde, hasta).reduce((a, b) => a + b, 0), 0)
@@ -68,7 +70,7 @@ function Hoja({ ind, suv, pu, precios }) {
     const filas = datos.filas.filter(f => f[1] === 'FORD')
     const usadas = new Set()
     const lista = defs.map(([nombre, sub, img, es]) => {
-      const l = filas.filter(f => es(f[3]))
+      const l = filas.filter(f => es(f[3], decis))
       l.forEach(f => usadas.add(f))
       const versiones = new Set(l.filter(f => f[6].slice(24, 24 + M).some(x => x)).map(f => f[3]))
       const ps = precios.filter(p => p.marca === 'FORD' && versiones.has(p.version) && p.precio).map(p => p.precio)

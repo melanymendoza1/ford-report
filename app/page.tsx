@@ -9,9 +9,10 @@ import ResumenEjecutivo from './components/ResumenEjecutivo'
 import IndustriaNueva from './components/IndustriaNueva'
 import CombustiblesNuevo from './components/CombustiblesNuevo'
 import SuvSegmentosNuevo from './components/SuvSegmentosNuevo'
-import Gas2540 from './components/Gas2540'
-import Hev2540 from './components/Hev2540'
+import Gas2540Nuevo from './components/Gas2540Nuevo'
+import Hev2540Nuevo from './components/Hev2540Nuevo'
 import TabModelos from './components/TabModelos'
+import TabModelosNuevo from './components/TabModelosNuevo'
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 
 /* ═══ TOKENS ═══ */
@@ -172,11 +173,12 @@ function RankBar({ rank, name, val, max, ford, v25, models }: { rank: number, na
 }
 
 // SUV 100-140K: un filtro por modelo arriba (Bronco / Expedition) y todo lo de abajo cambia con él
-function Sub100({ data }: { data: any }) {
+function Sub100({ data, nuevo }: { data: any, nuevo?: boolean }) {
+  const Tab: any = nuevo ? TabModelosNuevo : TabModelos
   const [sub, setSub] = useState('b')
   return <>
     <SubTab tabs={[{ id: 'b', label: 'Bronco' }, { id: 'e', label: 'Expedition' }]} active={sub} onChange={setSub} />
-    <TabModelos key={sub} cfg={sub === 'b' ? CFG_MODELOS.s100b : CFG_MODELOS.s100e} d={data} respaldo={<T8 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />
+    <Tab key={sub} cfg={sub === 'b' ? CFG_MODELOS.s100b : CFG_MODELOS.s100e} d={data} respaldo={<T8 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />
   </>
 }
 
@@ -494,12 +496,12 @@ export default function Page() {
       {tab === 'ind' && <IndustriaNueva />}
       {tab === 'comb' && <CombustiblesNuevo />}
       {tab === 'seg' && <SuvSegmentosNuevo />}
-      {tab === 'g25' && <Gas2540 d={data} respaldo={<T4 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
-      {tab === 'h25' && <Hev2540 d={data} respaldo={<T5 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
-      {tab === 'h40' && <TabModelos cfg={CFG_MODELOS.h40} d={data} respaldo={<T6 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
-      {tab === 's55' && <TabModelos cfg={CFG_MODELOS.s55} d={data} respaldo={<T7 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
-      {tab === 's100' && <Sub100 data={data} />}
-      {tab === 's80' && <TabModelos cfg={CFG_MODELOS.s80} d={data} respaldo={<T8 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 'g25' && <Gas2540Nuevo d={data} respaldo={<T4 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 'h25' && <Hev2540Nuevo d={data} respaldo={<T5 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 'h40' && <TabModelosNuevo cfg={CFG_MODELOS.h40} d={data} respaldo={<T6 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 's55' && <TabModelosNuevo cfg={CFG_MODELOS.s55} d={data} respaldo={<T7 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
+      {tab === 's100' && <Sub100 data={data} nuevo />}
+      {tab === 's80' && <TabModelosNuevo cfg={CFG_MODELOS.s80} d={data} respaldo={<T8 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'pcat' && <PuSegmentos respaldo={<T9 d={data} />} />}
       {tab === 'pdtm' && <TabModelos cfg={CFG_MODELOS.pdtm} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'pd' && <TabModelos cfg={CFG_MODELOS.pd} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
