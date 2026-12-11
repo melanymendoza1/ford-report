@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { ReportData } from './types'
 import { N, getBrandColor, shortName } from './utils'
-import PuSegmentos from './components/PuSegmentos'
+import PuSegmentosNuevo from './components/PuSegmentosNuevo'
 import FordPortfolio from './components/FordPortfolio'
 import ResumenEjecutivo from './components/ResumenEjecutivo'
 import IndustriaNueva from './components/IndustriaNueva'
@@ -502,7 +502,7 @@ export default function Page() {
       {tab === 's55' && <TabModelosNuevo cfg={CFG_MODELOS.s55} d={data} respaldo={<T7 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 's100' && <Sub100 data={data} nuevo />}
       {tab === 's80' && <TabModelosNuevo cfg={CFG_MODELOS.s80} d={data} respaldo={<T8 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
-      {tab === 'pcat' && <PuSegmentos respaldo={<T9 d={data} />} />}
+      {tab === 'pcat' && <PuSegmentosNuevo />}
       {tab === 'pdtm' && <TabModelosNuevo cfg={CFG_MODELOS.pdtm} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'pd' && <TabModelosNuevo cfg={CFG_MODELOS.pd} d={data} respaldo={<T10 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
       {tab === 'pf' && <TabModelosNuevo cfg={CFG_MODELOS.pf} d={data} respaldo={<T11 d={data} />} BBC={BBC} brandColor={brandColor} shortName={shortName} Hd={Hd} Card={Card} Dl={Dl} />}
