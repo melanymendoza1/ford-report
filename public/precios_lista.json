@@ -3,786 +3,924 @@
   "marca": "FORD",
   "version": "ESCAPE TITANIUM AC 1.5 5P 4X2 TA",
   "precio": 35990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "HONDA",
   "version": "HR-V EX AC 1.5 5P 4X2 TA",
   "precio": 32990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "HYUNDAI",
   "version": "TUCSON NX4E GLR AC 2.0 5P 4X2 TA",
   "precio": 35499,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "KIA",
   "version": "SPORTAGE GT AC 2.0 5P 4X2 TA",
   "precio": 34999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "KIA",
   "version": "SPORTAGE GTL AC 2.0 5P 4X2 TA",
   "precio": 40999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "MAZDA",
   "version": "CX-5 CORE AC 2.0/2.5 5P 4X2 TA",
   "precio": 43499,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "MAZDA",
   "version": "CX-5 ENTRY PLUS AC 2.5 5P 4X2 TA",
   "precio": 39999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "MITSUBISHI",
   "version": "ECLIPSE CROSS AC 2.0 5P 4X2 TA",
   "precio": 31990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "NISSAN",
   "version": "QASHQAI ADVANCE CVT AC 1.3 5P 4X2 TA",
   "precio": 34990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "PEUGEOT",
   "version": "3008 ALLURE AC 1.6 5P 4X2 TA",
   "precio": 42990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "TOYOTA",
   "version": "RAV4 CVT AC 2.0 5P 4X2 TA",
   "precio": 42999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "FORD",
   "version": "TERRITORY TREND AC 1.5 5P 4X2 TA HYBRID",
   "precio": 31990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "dado por Mel 9-dic-2026"
  },
  {
   "marca": "FORD",
   "version": "TERRITORY TITANIUM AC 1.5 5P 4X2 TA HYBRID",
   "precio": 35990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "dado por Mel 9-dic-2026"
  },
  {
   "marca": "FORD",
   "version": "TERRITORY PLATINUM AC 1.5 5P 4X2 TA HYBRID",
   "precio": 38990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "dado por Mel 9-dic-2026"
  },
  {
   "marca": "CHANGAN",
   "version": "CS55 PLUS ELITE AC 1.5 5P 4X2 TA HYBRID",
   "precio": 25240,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "CHANGAN",
   "version": "CS55 PLUS LUXURY AC 1.5 5P 4X2 TA HYBRID",
   "precio": 28240,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "CHANGAN",
   "version": "DEEPAL S05 AC 1.5 5P 4X2 TA HYBRID",
   "precio": 32990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "KIA",
   "version": "SPORTAGE LX AC 2.0 5P 4X2 TA HYBRID",
   "precio": 33599,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "KIA",
   "version": "SPORTAGE GTL AC 2.0 5P 4X2 TA HYBRID",
   "precio": 39999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "KIA",
   "version": "SPORTAGE GT AC 2.0 5P 4X2 TA HYBRID",
   "precio": 35499,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "RENAULT",
   "version": "ARKANA ALPINE T AC 1.3 5P 4X2 TA HYBRID",
   "precio": 24990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "RENAULT",
   "version": "ARKANA TECHNO T AC 1.3 5P 4X2 TA HYBRID",
   "precio": 29990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "TOYOTA",
   "version": "COROLLA CROSS HIGH AC 1.8 5P 4X2 TA HYBRID",
   "precio": 37499,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "TOYOTA",
   "version": "COROLLA CROSS MID AC 1.8 5P 4X2 TA HYBRID",
   "precio": 34499,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "validado por Mel 9-dic-2026"
  },
  {
   "marca": "MAZDA",
   "version": "CX-5 HIGH PLUS AC 2.5 5P 4X4 TA",
   "precio": 53999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "MAZDA",
   "version": "CX-5 SPORT AC 2.5 5P 4X4 TA",
   "precio": 43499,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "MAZDA",
   "version": "CX-30 CORE AC 2.0 5P 4X2 TA",
   "precio": 30999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "KIA",
   "version": "SONET AC 1.5 5P 4X2 TA",
   "precio": 22999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "KIA",
   "version": "SELTOS LX AC 1.5 5P 4X2 TA",
   "precio": 22999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "NISSAN",
   "version": "QASHQAI EXCLUSIVE CVT AC 1.3 5P 4X4 TA",
   "precio": 42990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "NEW RAV4 CVT AC 2.0 5P 4X2 TA",
   "precio": 42999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "RAV4 AC 2.5 5P 4X4 TA",
   "precio": 42999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "HONDA",
   "version": "HR-V EXL AC 1.5 5P 4X2 TA",
   "precio": 34990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "GAC",
   "version": "EMZOOM GB AC 1.5 5P 4X2 TA",
   "precio": 25990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "NISSAN",
   "version": "X-TRAIL ADVANCE AC 2.5 5P 4X2 TA",
   "precio": 38990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "HONDA",
   "version": "WR-V EXL ELEVATE 1.5 5P 4X2 TA",
   "precio": 32990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "HONDA",
   "version": "WR-V EX ELEVATE 1.5 5P 4X2 TA",
   "precio": 32999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "HONDA",
   "version": "WR-V EX AC 1.5 5P 4X2 TA",
   "precio": 30990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "HONDA",
   "version": "WR-V EXL AC 1.5 5P 4X2 TA",
   "precio": 32990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "NEW RAV4 LE AC 2.5 5P 4X2 TA HYBRID",
   "precio": 47999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "RAV4 LE AC 2.5 5P 4X4 TA HYBRID",
   "precio": 47999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "NEW RAV4 XLE AC 2.5 5P 4X4 TA HYBRID",
   "precio": 50999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "RAV4-HYBRID XLE AC 2.5 5P 4X4 TA HYBRID",
   "precio": 50999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "NEW RAV4 LIMITED G AC 2.5 5P 4X4 TA HYBRID",
   "precio": 56574,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "NISSAN",
   "version": "X-TRAIL EPOWER ADVANCE AC 5P 4X4 TA EV",
   "precio": 41990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "NISSAN",
   "version": "X-TRAIL EPOWER EXCLUSIVE AC 5P 4X4 TA EV",
   "precio": 46990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "YARIS CROSS HIGH AC 1.5 5P 4X2 TA HYBRID",
   "precio": 31999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "SUBARU",
   "version": "CROSSTREK AC 2.0 5P 4X4 TA HYBRID",
   "precio": 31490,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "SUBARU",
   "version": "CROSSTREK I-L AC 2.0 5P 4X4 TA HYBRID",
   "precio": 35490,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "CHEVROLET",
   "version": "CAPTIVA PHEV AC 1.5 5P 4X2 TA HYBRID",
   "precio": 32990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "BYD",
   "version": "SONG PLUS GL DM-I AC 1.5 5P 4X2 TA HYBRID",
   "precio": 35990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "BYD",
   "version": "SONG PLUS DM-I AC 1.5 5P 4X2 TA HYBRID",
   "precio": 38990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "HYUNDAI",
   "version": "TUCSON NX4K HLS AC 1.6 5P 4X2 TA HYBRID",
   "precio": 39599,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "NEW RAV4 LIMITED AC 2.5 5P 4X4 TA HYBRID",
   "precio": 56574,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "HYUNDAI",
   "version": "TUCSON NX4K AC 1.6 5P 4X2 TA HYBRID",
   "precio": 42599,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "SUBARU",
   "version": "FORESTER AC 2.5 5P 4X4 TA HYBRID",
   "precio": 46990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "ESCAPE ST LINE X FHEV AC 2.5 5P 4X2 TA HYBRID",
   "precio": 44990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "ESCAPE ST AC 2.5 5P 4X2 TA HYBRID",
   "precio": 44990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "HONDA",
   "version": "CR-V AC 2.0 5P 4X4 TA HYBRID",
   "precio": 52990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "HONDA",
   "version": "CR-V FHEV AC 2.0 5P 4X4 TA HYBRID",
   "precio": 52990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "CHEVROLET",
   "version": "TRAILBLAZER HIGH COUNTRY AC 2.8 5P 4X4 TA DIESEL",
   "precio": 59990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "NEW FORTUNER AC 2.7 5P 4X4 TA",
   "precio": 63250,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "NEW FORTUNER AC 4.0 5P 4X4 TA",
   "precio": 73999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "EVEREST ACTIVE AC 2.3 5P 4X4 TA",
   "precio": 69990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "LAND CRUISER FJ MID AC 2.7 5P 4X4 TA",
   "precio": 72074,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "LAND CRUISER FJ HIGH AC 2.7 5P 4X4 TA",
   "precio": 77074,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "MITSUBISHI",
   "version": "MONTERO SPORT TD PLUS AC 2.4 5P 4X4 TA DIESEL",
   "precio": 69990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "MITSUBISHI",
   "version": "MONTERO SPORT TD AC 2.4 5P 4X4 TA DIESEL",
   "precio": 59900,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "MITSUBISHI",
   "version": "MONTERO SPORT AC 3.0 5P 4X4 TA",
   "precio": 55490,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "ISUZU",
   "version": "ISUZU RBD AC 3.0 5P 4X4 TA DIESEL",
   "precio": 69990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "GREAT WALL",
   "version": "TANK 500 SUPREME PLUS AC 2.0 5P 4X4 TA HYBRID",
   "precio": 59990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "EXPLORER PLATINUM AC 2.3 5P 4X4 TA",
   "precio": 89990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "EXPLORER ACTIVE AC 2.3 5P 4X4 TA",
   "precio": 79999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "EXPLORER AC 2.3 5P 4X4 TA",
   "precio": 79999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "EXPLORER AC 2.3 5P 4X2 TA",
   "precio": 79999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "MAZDA",
   "version": "CX-90 CORE AC 3.3 5P 4X4 TA HYBRID",
   "precio": 59999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "MAZDA",
   "version": "CX-90 HIGH AC 3.3 5P 4X4 TA HYBRID",
   "precio": 65999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "MAZDA",
   "version": "CX-90 HIGH PLUS AC 3.3 5P 4X4 TA HYBRID",
   "precio": 69999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "AUDI",
   "version": "Q7 SUV TFSI QUATTRO 4MQAX2 AC 3.0 5P 4X4 TA HYBRID",
   "precio": 89990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "AUDI",
   "version": "Q6 SPORTBACK ETRON 45 GFNA1A AC 5P 4X2 TA EV",
   "precio": 79999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "VOLVO",
   "version": "XC90 CORE T8 AWD PLUG-IN HYBRID AC 2.0 5P 4X4 TA HYBRID",
   "precio": 99990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "NISSAN",
   "version": "PATHFINDER ADVANCE AC 3.5 5P 4X4 TA",
   "precio": 79990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "GREAT WALL",
   "version": "TANK 700 AC 3.0 5P 4X4 TA HYBRID",
   "precio": 94990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "HYUNDAI",
   "version": "PALISADE LX3 8PAS GLS AC 2.5 5P 4X4 TA HYBRID",
   "precio": 79999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "HYUNDAI",
   "version": "PALISADE AC 3.8 5P 4X2 TA",
   "precio": 79999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "HYUNDAI",
   "version": "PALISADE GLS 8PAS AC 3.5 5P 4X4 TA",
   "precio": 79999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "VOLVO",
   "version": "XC60 CORE T8 AWD PLUG-IN HYBRID AC 2.0 5P 4X4 TA HYBRID",
   "precio": 79990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "KIA",
   "version": "EV9 AC 5P 4X4 TA EV",
   "precio": 97999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "KIA",
   "version": "EV9 6PAS AC 5P 4X4 TA EV",
   "precio": 97999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "KIA",
   "version": "EV9 7PAS AC 5P 4X4 TA EV",
   "precio": 95999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "MERCEDES BENZ",
   "version": "GLC 200 4MATIC AC 2.0 5P 4X4 TA HYBRID",
   "precio": 79990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "MERCEDES BENZ",
   "version": "GLC 300 4MATIC AC 2.0 5P 4X4 TA HYBRID",
   "precio": 79990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "HONDA",
   "version": "PILOT EXL AC 3.5 5P 4X4 TA",
-  "precio": 11500,
-  "estado": "ok"
+  "precio": 115000,
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "BRONCO BADLANDS V6 AC 2.7 5P 4X4 TA",
   "precio": 124990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "BRONCO AC 2.7 5P 4X4 TA",
   "precio": 124990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "NEW EXPEDITION PLATINIUM AC 3.5 5P 4X4 TA",
   "precio": 139990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "EXPEDITION PLATINUM AC 3.5 5P 4X4 TA",
   "precio": 139990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "NEW EXPEDITION PLATINUM AC 3.5 5P 4X4 TA",
   "precio": 139990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "LAND CRUISER PRADO 250 AC 2.4 5P 4X4 TA",
   "precio": 132074,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "LAND CRUISER PRADO 250 ADV AC 2.4 5P 4X4 TA",
   "precio": 132074,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "CHEVROLET",
   "version": "TAHOE Z71 AC 5.3 5P 4X4 TA",
   "precio": 124999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "HILUX 2.4 CD 4X4 TM DIESEL",
   "precio": 57299,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "ISUZU",
   "version": "ISUZU PICKUP RBB AC 3.0 CD 4X4 TM DIESEL",
   "precio": 46990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "ISUZU",
   "version": "ISUZU PICKUP RBC AC 3.0 CD 4X4 TM DIESEL",
   "precio": 49490,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "ISUZU",
   "version": "PICKUP RBC AC 3.0 CD 4X4 TM DIESEL",
   "precio": 49490,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "KIA",
   "version": "TASMAN LX AC 2.2 CD 4X4 TM DIESEL",
   "precio": 45699,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "MAZDA",
   "version": "NEW BT-50 AC 3.0 CD 4X4 TM DIESEL",
   "precio": 47999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "RANGER XL AC 2.0 CD 4X4 TM DIESEL",
   "precio": 51990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "MITSUBISHI",
   "version": "TRITON GLX AC 2.4 CD 4X4 TM DIESEL",
   "precio": 47990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "NISSAN",
   "version": "FRONTIER SE AC 2.5 CD 4X4 TM DIESEL",
   "precio": 46990,
-  "estado": "por validar"
+  "estado": "por validar",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "CHEVROLET",
   "version": "COLORADO WT AC 2.8 CD 4X4 TA DIESEL",
   "precio": 49999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "CHEVROLET",
   "version": "COLORADO HIGH COUNTRY AC 2.8 CD 4X4 TA DIESEL",
   "precio": 57490,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "RANGER XLT AC 2.0 CD 4X4 TA DIESEL",
   "precio": 67990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "RANGER LIMITED AC 3.0 CD 4X4 TA DIESEL",
   "precio": 75990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "TOYOTA",
   "version": "HILUX 2.8 CD 4X4 TA DIESEL",
   "precio": 73350,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "KIA",
   "version": "TASMAN LX AC 2.2 CD 4X4 TA DIESEL",
   "precio": 49999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "ISUZU",
   "version": "ISUZU PICKUP RBD PLUS AC 3.0 CD 4X4 TA DIESEL",
   "precio": 59990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "F150 LARIAT HEV FULL AC 3.5 CD 4X4 TA HYBRID",
   "precio": 86990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "F150 PLATINUM HEV AC 3.5 CD 4X4 TA HYBRID",
   "precio": 98990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "F150 LARIAT HEV AC 3.5 CD 4X4 TA HYBRID",
   "precio": 86990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "F150 XLT AC 3.5 CD 4X4 TA HYBRID",
   "precio": 76990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "F150 XLT FHEV AC 3.5 CD 4X4 TA HYBRID",
   "precio": 76990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "F150 XLT HEV AC 3.5 CD 4X4 TA HYBRID",
   "precio": 76990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "RAM",
   "version": "RAM DT 1500 BIGHORN ETORQUE CREW CAB AC 3.6 CD 4X4 TA HYBRID",
   "precio": 69999,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "CHEVROLET",
   "version": "SILVERADO TRAILBOSS Z71 AC 5.3 CD 4X4 TA",
   "precio": 91499,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "CHEVROLET",
   "version": "SILVERADO AC 5.3 CD 4X2 TA",
   "precio": 91499,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "CHEVROLET",
   "version": "SILVERADO AC 5.3 CD 4X4 TA",
   "precio": 91499,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "CHEVROLET",
   "version": "SILVERADO 1500 AC 2.7 CD 4X2 TA",
   "precio": 91499,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "ISUZU",
   "version": "ISUZU PICKUP RBC AC 3.0 CD 4X4 TA DIESEL",
   "precio": 50990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "F150 RAPTOR AC 3.5 CD 4X4 TA",
   "precio": 189990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "cargado en el admin"
  },
  {
   "marca": "FORD",
   "version": "RANGER RAPTOR AC 3.0 CD 4X4 TA",
   "precio": 99990,
-  "estado": "ok"
+  "estado": "ok",
+  "nota": "dado por Mel"
+ },
+ {
+  "marca": "CHEVROLET",
+  "version": "SUBURBAN Z71 AC 5.3 5P 4X4 TA",
+  "precio": 140000,
+  "estado": "ok",
+  "nota": "cargado en el admin"
  }
 ]
