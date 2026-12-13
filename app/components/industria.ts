@@ -15,9 +15,9 @@ export function useCatalogo() {
   return cat
 }
 
-export function useIndustria() {
+export function useIndustria(cargar?: () => Promise<any>) {
   const [cfgs, setCfgs] = useState<any>(null)
-  useEffect(() => { fetch(`/industria.json?v=${Date.now()}`).then(r => r.json()).then(setCfgs).catch(() => setCfgs({})) }, [])
+  useEffect(() => { (cargar ? cargar() : fetch(`/industria.json?v=${Date.now()}`).then(r => r.json())).then(setCfgs).catch(() => setCfgs({})) }, [])
   return [cfgs, setCfgs] as const
 }
 
