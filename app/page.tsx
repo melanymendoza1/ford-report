@@ -340,7 +340,7 @@ export default function Page() {
       <div style={{ color: '#fff', fontSize: 14, fontWeight: 600 }}>Análisis de Mercado Automotriz</div>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
         <span style={{ background: C.sky, color: C.night, fontSize: 11, fontWeight: 600, padding: '5px 14px', borderRadius: 99 }}>{data.report_month}</span>
-        <button onClick={() => window.print()} style={{ background: 'rgba(255,255,255,.1)', border: 'none', color: '#94BFDC', fontSize: 11, padding: '5px 14px', borderRadius: 99, cursor: 'pointer' }}>⎙ Imprimir</button>
+        <button onClick={() => { window.location.href = '/boletin?imprimir=1' }} style={{ background: 'rgba(255,255,255,.1)', border: 'none', color: '#94BFDC', fontSize: 11, padding: '5px 14px', borderRadius: 99, cursor: 'pointer' }}>⎙ Imprimir</button>
       </div>
     </header>
 
