@@ -50,13 +50,17 @@ export default function FordPortfolioNuevo({ respaldo }) {
     const u = n => fetch(`/${n}?v=${Date.now()}`).then(r => { if (!r.ok) throw new Error(n); return r.json() })
     const decisiones = fetch(`/decisiones.json?v=${Date.now()}`).then(r => (r.ok ? r.json() : {})).catch(() => ({}))
     Promise.all([...['industria_mensual.json', 'datos_suv.json', 'datos_pickups.json', 'precios_lista.json'].map(u), decisiones])
-      .then(([ind, suv, pu, precios, decis]) => setD({ ind, suv, pu, precios, decis })).catch(() => setD(null))
+      .then(async ([ind, suv, pu, precios, decis]) => {
+        // Ventas facturadas por Orgu (opcional): si no está el archivo, la pestaña sale como siempre
+        const orgu = await fetch(`/orgu_ventas.json?v=${Date.now()}`).then(r => (r.ok ? r.json() : null)).catch(() => null)
+        setD({ ind, suv, pu, precios, decis, orgu })
+      }).catch(() => setD(null))
   }, [])
   if (d === undefined) return <div style={{ color: C.mut, fontSize: 13 }}>Cargando…</div>
   return d ? <Hoja {...d} /> : respaldo
 }
 
-function Hoja({ ind, suv, pu, precios, decis }) {
+function Hoja({ ind, suv, pu, precios, decis, orgu }) {
   const M = ind.mes
   // meses: 12 de 2024, 12 de 2025 y M de 2026
   const suma = (l, i, desde, hasta) => l.reduce((t, f) => t + f[i].slice(desde, hasta).reduce((a, b) => a + b, 0), 0)
@@ -76,7 +80,9 @@ function Hoja({ ind, suv, pu, precios, decis }) {
       const versiones = new Set(l.filter(f => f[6].slice(24, 24 + M).some(x => x)).map(f => f[3]))
       const ps = precios.filter(p => p.marca === 'FORD' && versiones.has(p.version) && p.precio).map(p => p.precio)
       const precio = !ps.length ? 'sin precio' : Math.min(...ps) === Math.max(...ps) ? `$${num(ps[0])}` : `$${num(Math.min(...ps))} – $${num(Math.max(...ps))}`
-      return { nombre, sub, img, precio, orden: ps.length ? Math.min(...ps) : Infinity, ...medir(l, 6) }
+      // Orgu cuenta las mismas versiones de la tarjeta; solo se excluyen las marcadas "no" o "referencia"
+      const o = orgu ? orgu.filas.filter(f => f[0] <= M && es(f[2]) && !['no', 'ref'].includes(decis?.[pestana]?.[`FORD|${f[2]}`]) && !(pestana === 'pfull' && /F-?(350|450)/i.test(f[2]))).reduce((t, f) => t + f[3], 0) : null
+      return { nombre, sub, img, precio, o, orden: ps.length ? Math.min(...ps) : Infinity, ...medir(l, 6) }
     }).filter(x => x.a || x.b).sort((x, y) => x.orden - y.orden)
     return { lista, resto }
   }
@@ -89,6 +95,7 @@ function Hoja({ ind, suv, pu, precios, decis }) {
   const tope = suben[0]
   const depende = vFord > 0 && tope && tope.a > 0 && T.a - tope.a < T.b
   const titulo = `Ford ${vFord >= 0 ? 'crece' : 'cae'} ${dec(Math.abs(vFord))}%${depende ? `, pero sin ${tope.nombre} (${num(tope.a)}) caería ${dec(Math.abs((T.a - tope.a) / T.b - 1) * 100, 0)}%` : ''}`
+  const oTotal = orgu ? orgu.filas.filter(f => f[0] <= M).reduce((t, f) => t + f[3], 0) : null
   const subtitulo = `Ford ${T.a >= T.b ? 'suma' : 'resta'} ${num(Math.abs(T.a - T.b))} unidades: de ${num(T.b)} a ${num(T.a)}. Su participación ${ms >= msAnt ? 'sube' : 'baja'} de ${dec(msAnt, 2)}% a ${dec(ms, 2)}%.`
 
   const bloque = (rotulo, G) => <>
@@ -105,6 +112,7 @@ function Hoja({ ind, suv, pu, precios, decis }) {
             <span style={{ fontSize: 11, color: C.sub }}>un. vs {num(m.b)}</span>
             <span style={{ fontSize: 12, fontWeight: 700, color: color(m.a, m.b) }}>{m.b === 0 ? 'nueva' : varTxt(m.a, m.b)}</span>
           </div>
+          {m.o !== null && <div style={{ fontSize: 13, fontWeight: 700, color: '#1D6FD6', marginTop: 4 }}>Orgu: {num(m.o)} de {num(m.a)}{m.a >= 20 ? ` (${num(m.o / m.a * 100)}%)` : ''}</div>}
         </div>
       </div>)}
     </div>
@@ -116,6 +124,7 @@ function Hoja({ ind, suv, pu, precios, decis }) {
       <div style={{ fontSize: 11, color: C.sky, letterSpacing: 1.5, textTransform: 'uppercase', fontWeight: 700 }}>Ford Portfolio Ecuador · YTD {MES[M - 1]} 2026 vs 2025 · Nacional</div>
       <h1 style={{ fontSize: 26, color: C.w, margin: '6px 0 6px', lineHeight: 1.3 }}>{titulo}</h1>
       <p style={{ fontSize: 15, color: '#B8D4EE', margin: 0, lineHeight: 1.5 }}>{subtitulo}</p>
+      {orgu && <p style={{ fontSize: 15, color: C.w, margin: '8px 0 0', fontWeight: 700 }}>De los {num(T.a)} Ford del país, Orgu facturó {num(oTotal)} ({num(oTotal / T.a * 100)}%).</p>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 14, marginTop: 18 }}>
         {[['Lo que más suma', 'Modelos que vendieron más unidades que el año pasado', suben, '#4ADE80'], ['Lo que más resta', 'Modelos que vendieron menos unidades que el año pasado', bajan, '#F87171']].filter(x => x[2].length).map(([t, sub, l, c]) => <div key={t} style={{ background: 'rgba(255,255,255,.07)', borderRadius: 14, padding: '14px 18px', borderLeft: `4px solid ${c}` }}>
           <div style={{ fontSize: 13, color: C.w, fontWeight: 700 }}>{t}</div>
