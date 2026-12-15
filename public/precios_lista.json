@@ -922,5 +922,12 @@
   "precio": 140000,
   "estado": "ok",
   "nota": "cargado en el admin"
+ },
+ {
+  "marca": "JETOUR",
+  "version": "T1 PHEV AC 1.5 5P 4X2 TA HYBRID",
+  "precio": 39890,
+  "estado": "por validar",
+  "nota": "cargado en el admin"
  }
 ]
